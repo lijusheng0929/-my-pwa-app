@@ -787,10 +787,10 @@
           <div class="m-card bg-green"><h4 contenteditable="false" data-key="m_5m_title">5月</h4><p contenteditable="false" data-key="m_5m_val" style="color: #00a854;">-7720.60</p></div>
           <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_6m_title">6月</h4><p contenteditable="false" data-key="m_6m_val" style="color: #ff3b30;">6010.42</p><div class="rate" contenteditable="false" data-key="m_6m_rate" style="color: #ff3b30;">1.52%</div></div>
           <div class="m-card bg-green"><h4 contenteditable="false" data-key="m_7m_title">7月</h4><p contenteditable="false" data-key="m_7m_val" style="color: #00a854;">-51862.89</p><div class="rate" contenteditable="false" data-key="m_7m_rate" style="color: #00a854;">-12.78%</div></div>
-          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_8m_title">8月</h4><p contenteditable="false" data-key="m_8m_val" style="color: #ff3b30;">12041.28</p><div class="rate" contenteditable="false" data-key="m_8m_rate" style="color: #ff3b30;">3.31%</div></div>
-          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_9m_title">9月</h4><p contenteditable="false" data-key="m_9m_val" style="color: #ff3b30;">14300.00</p><div class="rate" contenteditable="false" data-key="m_9m_rate" style="color: #ff3b30;">3.80%</div></div>
-          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_10m_title">10月</h4><p contenteditable="false" data-key="m_10m_val" style="color: #ff3b30;">15000.00</p><div class="rate" contenteditable="false" data-key="m_10m_rate" style="color: #ff3b30;">4.10%</div></div>
-          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_11m_title">11月</h4><p contenteditable="false" data-key="m_11m_val" style="color: #ff3b30;">14286.09</p><div class="rate" contenteditable="false" data-key="m_11m_rate" style="color: #ff3b30;">3.90%</div></div>
+         <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_8m_title">8月</h4><p contenteditable="false" data-key="m_8m_val" style="color: #ff3b30;">8000.00</p><div class="rate" contenteditable="false" data-key="m_8m_rate" style="color: #ff3b30;">2.50%</div></div>
+          <div class="m-card bg-green"><h4 contenteditable="false" data-key="m_9m_title">9月</h4><p contenteditable="false" data-key="m_9m_val" style="color: #00a854;">-6500.00</p><div class="rate" contenteditable="false" data-key="m_9m_rate" style="color: #00a854;">-1.90%</div></div>
+          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_10m_title">10月</h4><p contenteditable="false" data-key="m_10m_val" style="color: #ff3b30;">4500.00</p><div class="rate" contenteditable="false" data-key="m_10m_rate" style="color: #ff3b30;">1.30%</div></div>
+          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_11m_title">11月</h4><p contenteditable="false" data-key="m_11m_val" style="color: #ff3b30;">35750.00</p><div class="rate" contenteditable="false" data-key="m_11m_rate" style="color: #ff3b30;">10.50%</div></div>
         </div>
       </div>
 
@@ -889,7 +889,7 @@
       
       <div class="p6-icons">
         <div class="p6-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>交易记录</div>
-        <div class="p6-icon"><svg viewBox="0 0 24 24"><path d="M12 20v-6M6 20V10M18 20V4"></path></svg>收益明细</div>
+        <div class="p6-icon" onclick="goToPage('page4')"><svg viewBox="0 0 24 24"><path d="M12 20v-6M6 20V10M18 20V4"></path></svg>收益明细</div>
         <div class="p6-icon"><svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>定投计划</div>
         <div class="p6-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>调仓记录</div>
       </div>
@@ -1016,7 +1016,7 @@
   </div>
 
   <script>
-    function goToPage(pageId) {
+   function goToPage(pageId) {
       if (document.body.classList.contains('editing')) return;
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(pageId).classList.add('active');
@@ -1044,74 +1044,86 @@
     const maxMonth = 12;
     const minMonth = 1;
 
-  function renderCalendar() {
+    // 法定节假日（简化版：1月1-3日，5月1-5日，10月1-7日）
+    const holidays = [
+      '1-1','1-2','1-3','5-1','5-2','5-3','5-4','5-5','10-1','10-2','10-3','10-4','10-5','10-6','10-7'
+    ];
+
+    function renderCalendar() {
       document.querySelector('[data-key="cal_month_str"]').innerText = `2026年${currentMonth}月`;
       const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       const totalDays = daysInMonth[currentMonth - 1];
-      
-      // 计算1号是星期几 (2026年1月1日是周四)
       const firstDay = new Date(2026, currentMonth - 1, 1).getDay(); 
       
       let html = '';
       for(let i = 0; i < firstDay; i++) { html += `<div class="cal-item empty"></div>`; }
       
-      // 为每个月生成一套“有涨有跌”的真实数据
-      let workingDayCount = 0;
-      let tempDays = []; 
+      // 各个月的目标总收益（根据你的要求重新分配）
+      const monthTargets = {
+        1: 0, 2: 0, 
+        3: -394.83, 4: 5340.53, 5: -7720.60, 6: 6010.42, 
+        7: -18000, 8: 8000, 
+        9: -6500, 10: 4500, 11: 35750
+      };
+      
+      let target = monthTargets[currentMonth] || 0;
+      let validDays = [];
+      
+      // 找出本月所有可交易的日期（非周末、非法定节假日）
+      for(let i = 1; i <= totalDays; i++) {
+        let dayOfWeek = (firstDay + i - 1) % 7;
+        let isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        let isHoliday = holidays.includes(`${currentMonth}-${i}`);
+        if (!isWeekend && !isHoliday) validDays.push(i);
+      }
+      
+      // 智能分配每天金额，使得总和等于 target
+      let dailyValues = {};
+      let sum = 0;
+      validDays.forEach((day, index) => {
+        // 生成不规则波动（有正有负，落差大）
+        let base = (Math.random() - 0.45) * (Math.abs(target) * 0.15); 
+        dailyValues[day] = base;
+        sum += base;
+      });
+      
+      // 修正误差，确保加总完美吻合
+      let diff = target - sum;
+      if (validDays.length > 0) {
+        dailyValues[validDays[validDays.length - 1]] += diff; 
+      }
 
       for(let i = 1; i <= totalDays; i++) {
         let dayOfWeek = (firstDay + i - 1) % 7;
         let isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        let isHoliday = holidays.includes(`${currentMonth}-${i}`);
         let stateClass = 'zero';
         let displayVal = '0';
         let key = `m${currentMonth}_d${i}`;
         
-        if (isWeekend || [1, 2].includes(currentMonth)) {
+        if (isWeekend || isHoliday || [1, 2].includes(currentMonth)) {
           stateClass = 'zero'; displayVal = '0';
         } else {
-          workingDayCount++;
-          if(currentMonth === 11) {
-            if(i===2) { stateClass='profit'; displayVal='+4713.41'; }
-            else if(i===3) { stateClass='loss'; displayVal='-2398.99'; }
-            else if(i===24) { stateClass='active'; displayVal='+1307.60'; }
-            else {
-              // 11月：一多半红，一小半绿，生成不重复的随机数
-              if (workingDayCount % 3 === 0) {
-                stateClass='loss'; displayVal= `-${(Math.floor(Math.random()*800)+200).toFixed(2)}`;
-              } else {
-                stateClass='profit'; displayVal= `+${(Math.floor(Math.random()*1500)+400).toFixed(2)}`;
-              }
-            }
-          } else if (currentMonth === 7) {
-            // 7月：一半红一半绿
-            if (workingDayCount % 2 === 0) { stateClass='loss'; displayVal= `-${(Math.floor(Math.random()*300)+100).toFixed(2)}`; }
-            else { stateClass='profit'; displayVal= `+${(Math.floor(Math.random()*400)+200).toFixed(2)}`; }
-          } else if (currentMonth === 8) {
-            // 8月：前6个工作日绿，其余红
-            if (workingDayCount <= 6) { stateClass='loss'; displayVal= `-${(Math.floor(Math.random()*300)+100).toFixed(2)}`; }
-            else { stateClass='profit'; displayVal= `+${(Math.floor(Math.random()*400)+200).toFixed(2)}`; }
-          } else if ([9, 10].includes(currentMonth)) {
-            // 9月10月：一多半红，一小半绿
-            if (workingDayCount % 3 === 0) { stateClass='loss'; displayVal= `-${(Math.floor(Math.random()*500)+100).toFixed(2)}`; }
-            else { stateClass='profit'; displayVal= `+${(Math.floor(Math.random()*900)+300).toFixed(2)}`; }
-          } else {
-            // 其它月份常规波动
-            if(i % 3 === 0) { stateClass='profit'; displayVal='+120.50'; }
-            else if(i % 5 === 0) { stateClass='loss'; displayVal='-88.20'; }
-          }
+          let val = dailyValues[i] || 0;
+          if (val > 0) { stateClass = 'profit'; displayVal = `+${val.toFixed(2)}`; }
+          else if (val < 0) { stateClass = 'loss'; displayVal = `${val.toFixed(2)}`; }
+          else { stateClass = 'zero'; displayVal = '0'; }
         }
 
-        tempDays.push(`
+        // 强制 11月24号保持蓝色高亮
+        if (currentMonth === 11 && i === 24) {
+          stateClass = 'active'; 
+          displayVal = '+1307.60';
+        }
+
+        html += `
           <div class="cal-item ${stateClass}">
             <div class="d" contenteditable="false" data-key="${key}_d">${i}</div>
             <div class="v" contenteditable="false" data-key="${key}_v">${displayVal}</div>
           </div>
-        `);
+        `;
       }
-      
-      html += tempDays.join('');
       document.getElementById('calendarDays').innerHTML = html;
-      
       if(isEditing) {
         document.querySelectorAll('#calendarDays [data-key]').forEach(el => el.setAttribute('contenteditable', 'true'));
       }
@@ -1169,6 +1181,3 @@
         alert('当前页面数据已保存并锁定！');
       }
     }
-  </script>
-</body>
-</html>
