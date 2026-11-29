@@ -1,946 +1,715 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>仿微博基金 · 资产收益联动版</title>
-  <link rel="apple-touch-icon" href="https://img.icons8.com/color/512/weibo.png">
-  <style>
-    /* ====== 基础与通用样式（与原版一致，只保留必要部分） ====== */
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background: #f2f2f2; color: #333; overflow-x: hidden; }
-    .page { display: none; min-height: 100vh; flex-direction: column; background: #f2f2f2; position: relative; }
-    .page.active { display: flex; }
-    .edit-btn { display: none; position: fixed; bottom: 100px; right: 20px; background: #007aff; color: #fff; padding: 12px 20px; border-radius: 30px; font-size: 15px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,122,255,0.4); z-index: 9999; border: none; cursor: pointer; }
-    .editing [contenteditable="true"] { border-bottom: 1px dashed #007aff; background: rgba(0,122,255,0.1); outline: none; }
-
-    /* ====== 页面 1：微博主页 ====== */
-    .top-bar { display: flex; justify-content: flex-end; padding: 15px; gap: 20px; position: absolute; top: 0; right: 0; width: 100%; z-index: 10; }
-    .top-bar span { font-size: 22px; color: #333; font-weight: bold;}
-    .profile-section { background: #fff; padding: 50px 20px 20px; position: relative; }
-    .profile-info-top { display: flex; align-items: center; gap: 15px; margin-bottom: 15px;}
-    .profile-info-top img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
-    .profile-text h2 { font-size: 20px; font-weight: 600; display: flex; align-items: center; gap: 5px;}
-    .profile-text p { font-size: 14px; color: #666; margin-top: 5px;}
-    .status-btn { display: inline-flex; align-items: center; gap: 5px; background: #f5f5f5; padding: 4px 10px; border-radius: 15px; font-size: 12px; color: #333; margin-top: 8px;}
-    .svip-banner { background: linear-gradient(90deg, #e3f2fd, #f0f8ff); border-radius: 12px; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; margin-top: 15px; border: 1px solid #d0e3f0;}
-    .svip-banner .left { font-size: 13px; color: #555; display: flex; flex-direction: column; gap: 4px; }
-    .svip-banner .left span:first-child { font-weight: bold; color: #333; }
-    .svip-banner .right-btn { background: #333; color: #fff; border: 1px solid #333; padding: 6px 14px; border-radius: 20px; font-size: 12px;}
-    .stats-bar { display: flex; justify-content: space-around; padding: 15px 0; background: #fff; margin-bottom: 10px;}
-    .stat-item { text-align: center; }
-    .stat-item .num { font-size: 18px; font-weight: bold; color: #333; }
-    .stat-item .label { font-size: 12px; color: #888; margin-top: 4px;}
-    .grid-menu { background: #fff; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 0; padding: 20px 0; margin-bottom: 10px; border-radius: 12px; margin-left: 10px; margin-right: 10px;}
-    .grid-item { text-align: center; font-size: 13px; color: #333; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px;}
-    .grid-item .icon-box { width: 36px; height: 36px; display: flex; justify-content: center; align-items: center; font-size: 26px; position: relative;}
-    .red-dot { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; background: #ff3b30; border-radius: 50%; }
-    .icon-svg { width: 28px; height: 28px; fill: none; stroke: #333; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-    .task-section { background: #fff; padding: 15px; margin-bottom: 10px; border-radius: 12px; margin-left: 10px; margin-right: 10px;}
-    .task-header { display: flex; gap: 20px; font-size: 15px; margin-bottom: 15px; align-items: center;}
-    .task-header span { color: #666; font-weight: normal; }
-    .task-header span.active { color: #ff8200; font-weight: bold; border-bottom: 2px solid #ff8200; padding-bottom: 5px;}
-    .task-content { display: flex; justify-content: space-between; align-items: center; }
-    .task-item h4 { font-size: 15px; margin-bottom: 5px; color: #333;}
-    .task-item p { font-size: 13px; color: #ff8200; }
-    .btn-orange { background: #ff8c00; color: #fff; padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer;}
-    .wallet-preview { background: #fff; padding: 15px; margin-bottom: 10px; border-radius: 12px; margin-left: 10px; margin-right: 10px;}
-    .wallet-header { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 15px; }
-    .wallet-header .title { font-weight: bold; color: #333;}
-    .wallet-header .more { color: #999; font-size: 13px;}
-    .wallet-grid { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
-    .wallet-col h4 { font-size: 16px; color: #333; margin-bottom: 5px; display: flex; align-items: center; justify-content: center; gap: 4px;}
-    .wallet-col h4 span { font-size: 12px; color: #999;}
-    .wallet-col p { font-size: 12px; color: #666; }
-    .recent-visits { background: #fff; padding: 15px; margin-left: 10px; margin-right: 10px; border-radius: 12px; margin-bottom: 20px;}
-    .recent-header { display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; margin-bottom: 15px;}
-    .recent-header span:last-child { font-weight: normal; color: #999; font-size: 13px;}
-    .avatar-list { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px;}
-    .avatar-item { display: flex; flex-direction: column; align-items: center; position: relative; }
-    .avatar-item img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
-    .avatar-item .vip-dot { position: absolute; bottom: 0; right: 0; background: #ff9800; color: #fff; font-size: 10px; width: 16px; height: 16px; display: flex; justify-content: center; align-items: center; border-radius: 50%; border: 2px solid #fff;}
-    .avatar-item .red-dot { position: absolute; top: 0; right: 0; width: 10px; height: 10px; background: #ff3b30; border-radius: 50%; border: 1px solid #fff;}
-    .bottom-nav { margin-top: auto; display: flex; background: #fff; padding: 8px 0; border-top: 1px solid #eee; position: sticky; bottom: 0; z-index: 10; }
-    .nav-item { flex: 1; text-align: center; font-size: 11px; color: #999; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
-    .nav-item.active { color: #333; font-weight: bold;}
-    .nav-icon-wrap { position: relative; width: 30px; height: 26px; display: flex; justify-content: center; align-items: center; }
-    .nav-icon-wrap i { font-style: normal; font-size: 22px; }
-    .nav-badge { position: absolute; top: -4px; right: -6px; background: #ff3b30; color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 10px; border: 1.5px solid #fff; min-width: 16px; text-align: center; line-height: 1.2; transform: scale(0.9); }
-
-    /* ====== 页面 2：钱包 ====== */
-    #page2 { background: #f5f5f5; padding-bottom: 20px;}
-    .wallet-header-new { background: linear-gradient(180deg, #ffdab9 0%, #f5f5f5 100%); padding-top: 10px;}
-    .wallet-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; font-size: 18px; font-weight: bold;}
-    .wallet-main-card { background: #fff; border-radius: 16px; margin: 10px 15px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-    .wallet-top-banner { background: linear-gradient(90deg, #ffb347, #ffcc33); padding: 15px; display: flex; align-items: center; color: #fff; gap: 10px;}
-    .wallet-top-banner .icon { background: #fff; color: #ffb347; border-radius: 50%; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; font-weight: bold;}
-    .wallet-data-row { display: flex; padding: 15px; border-bottom: 1px solid #eee;}
-    .wallet-data-col { flex: 1; }
-    .wallet-data-col:first-child { border-right: 1px solid #eee; padding-right: 15px;}
-    .wallet-data-col:last-child { padding-left: 15px;}
-    .wallet-data-col p { font-size: 13px; color: #666; margin-bottom: 5px;}
-    .wallet-data-col h2 { font-size: 28px; font-weight: normal; margin-bottom: 10px;}
-    .wallet-data-col .sub-text { font-size: 12px; color: #ff3b30; display: flex; align-items: center; gap: 5px;}
-    .wallet-user-row { display: flex; justify-content: space-between; align-items: center; padding: 15px;}
-    .wallet-user-info { display: flex; align-items: center; gap: 10px; font-size: 14px;}
-    .wallet-user-info img { width: 30px; height: 30px; border-radius: 50%;}
-    .wallet-user-info .tag { background: #fff1d0; color: #ff9800; font-size: 10px; padding: 2px 6px; border-radius: 10px; border: 1px solid #ffd54f;}
-    .wallet-user-right { font-size: 13px; color: #999;}
-    .small-circles { display: flex; justify-content: space-around; background: #fff; margin: 10px 15px; border-radius: 12px; padding: 15px 0;}
-    .circle-item { text-align: center; font-size: 13px; color: #333;}
-    .circle-icon { font-size: 24px; margin-bottom: 5px;}
-    .daily-bonus-bar { background: #fffcf0; color: #ff9800; text-align: center; font-size: 13px; padding: 10px; border-radius: 0 0 12px 12px; margin: -10px 15px 10px;}
-    .big-grid-container { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px 5px; background: #fff; margin: 10px 15px; border-radius: 12px; padding: 20px 10px;}
-    .big-grid-item { text-align: center; font-size: 12px; color: #333; position: relative; cursor: pointer; }
-    .big-grid-item .icon-bg { font-size: 28px; margin-bottom: 5px; display: inline-block;}
-    .big-grid-item p { color: #ff9800; font-size: 11px; margin-top: 2px;}
-    .loan-banner { background: linear-gradient(90deg, #fff5e6, #ffebd2); border-radius: 12px; margin: 10px 15px; padding: 15px; }
-    .loan-header { display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; margin-bottom: 10px;}
-    .loan-tags { display: flex; gap: 10px; font-size: 12px; color: #ff9800; font-weight: normal; }
-    .loan-content { display: flex; justify-content: space-between; align-items: flex-end;}
-    .loan-content h2 { font-size: 32px; font-weight: normal;}
-    .loan-content .btn-borrow { background: #ff8c00; color: #fff; padding: 10px 20px; border-radius: 20px; font-weight: bold; font-size: 15px;}
-    .loan-footer { font-size: 12px; color: #999; margin-top: 10px;}
-    .ad-cards { display: flex; gap: 10px; margin: 10px 15px; overflow-x: auto; padding-bottom: 10px;}
-    .ad-card { flex: 1; border-radius: 12px; padding: 15px; min-width: 110px; display: flex; flex-direction: column; justify-content: space-between;}
-    .ad-card h4 { font-size: 15px; font-weight: bold; margin-bottom: 5px;}
-    .ad-card p { font-size: 12px; opacity: 0.8; margin-bottom: 10px;}
-    .ad-card .ad-btn { background: #ff3b30; color: #fff; text-align: center; padding: 6px; border-radius: 15px; font-size: 12px; font-weight: bold;}
-    .ad-card.red { background: #ffe6e6; color: #ff3b30;}
-    .ad-card.yellow { background: #fff8e1; color: #ff9800;}
-    .ad-card.pink { background: #fce4ec; color: #e91e63;}
-    .channel-tabs { display: flex; justify-content: space-around; background: #fff; padding: 15px 0; font-size: 15px; margin-top: 10px;}
-    .channel-tabs span { color: #666; }
-    .channel-tabs span.active { color: #ff8200; font-weight: bold; position: relative;}
-    .channel-tabs span.active::after { content: ''; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 20px; height: 3px; background: #ff8200; }
-    .section-block { background: #fff; padding: 15px; margin: 10px 0; }
-    .section-block h3 { font-size: 16px; margin-bottom: 15px;}
-    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px 0; text-align: center; font-size: 12px; color: #333;}
-    .grid-5 .icon { font-size: 26px; margin-bottom: 5px; color: #666;}
-
-    /* ====== 页面 3：基金首页 ====== */
-    #page3 { background: #f5f5f5; padding-bottom: 60px; }
-    .fund-top-bg { background: linear-gradient(180deg, #ff3b30 0%, #ff6b61 100%); padding: 50px 15px 70px; color: #fff; position: relative;}
-    .fund-search { background: rgba(255,255,255,0.25); border-radius: 20px; padding: 8px 15px; font-size: 13px; display: flex; align-items: center; gap: 5px; margin-bottom: 20px; }
-    .fund-asset-row { display: flex; justify-content: space-between; align-items: flex-end;}
-    .fund-asset-item h4 { font-size: 13px; opacity: 0.9; margin-bottom: 5px; font-weight: normal; display: flex; align-items: center; gap: 5px;}
-    .fund-asset-item .val { font-size: 28px; font-weight: bold; }
-    .fund-asset-item .profit-val { font-size: 24px; font-weight: bold; display: flex; align-items: center; gap: 5px; cursor: pointer;}
-    .star-fund-card { background: #fff; border-radius: 16px; margin: -50px 15px 15px; padding: 20px; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid #ffe0b2;}
-    .star-tag { background: #ffebee; color: #ff3b30; font-size: 12px; padding: 4px 12px; border-radius: 15px; display: inline-block; margin-bottom: 15px; font-weight: bold;}
-    .star-fund-card h3 { font-size: 18px; color: #333; margin-bottom: 5px; text-align: center;}
-    .star-fund-card h4 { font-size: 16px; color: #666; margin-bottom: 15px; text-align: center; font-weight: normal;}
-    .big-rate-area { text-align: center; position: relative; margin-bottom: 15px;}
-    .big-rate-area .rate { font-size: 46px; color: #ff3b30; font-weight: bold; }
-    .big-rate-area .desc { font-size: 12px; color: #999; }
-    .tags-right { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #666;}
-    .tags-right span::before { content: '✓'; color: #ffb74d; margin-right: 4px;}
-    .btn-buy-red { background: #ff3b30; color: #fff; text-align: center; padding: 12px; border-radius: 25px; font-size: 16px; font-weight: bold; margin-top: 10px; cursor: pointer;}
-    .fund-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px 0; padding: 10px 15px; text-align: center; font-size: 12px; color: #333;}
-    .fund-grid-5 .icon { font-size: 28px; margin-bottom: 5px; color: #666;}
-    .fund-grid-5 .icon.red { color: #ff3b30;}
-    .fund-grid-5 svg { width: 32px; height: 32px; fill: none; stroke: #666; stroke-width: 1.5; margin-bottom: 4px; }
-    .blue-ad { background: linear-gradient(90deg, #0033cc, #0044ff); margin: 15px; border-radius: 8px; padding: 20px; text-align: center; color: #fff;}
-    .blue-ad h3 { font-size: 18px; margin-bottom: 5px; font-weight: bold;}
-    .blue-ad p { font-size: 13px; opacity: 0.9; margin-bottom: 10px;}
-    .blue-ad span { background: rgba(255,255,255,0.2); padding: 4px 15px; border-radius: 15px; font-size: 12px;}
-    .fund-bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; background: #fff; padding: 8px 0; border-top: 1px solid #eee; z-index: 10;}
-    .fund-nav-item { flex: 1; text-align: center; font-size: 11px; color: #999; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;}
-    .fund-nav-item.active { color: #ff3b30;}
-    .fund-nav-item svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; margin-bottom: 2px;}
-
-    /* ====== 页面 5：基金“我的” ====== */
-    #page5 { background: #f5f5f5; padding-bottom: 60px;}
-    .my-fund-top { background: linear-gradient(180deg, #ff3b30 0%, #ff5b3e 100%); padding: 50px 15px 20px; color: #fff;}
-    .my-fund-user { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 14px;}
-    .my-fund-user img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5);}
-    .my-fund-assets { text-align: center; margin-bottom: 20px;}
-    .my-fund-assets p { font-size: 13px; opacity: 0.8; margin-bottom: 5px;}
-    .my-fund-assets h2 { font-size: 36px; font-weight: normal; margin-bottom: 15px;}
-    .my-fund-stats { display: flex; justify-content: space-between; font-size: 13px;}
-    .my-fund-stats .col { flex: 1; text-align: center; border-right: 1px solid rgba(255,255,255,0.2);}
-    .my-fund-stats .col:last-child { border-right: none; }
-    .my-fund-stats .val { font-size: 16px; font-weight: bold; margin-top: 4px;}
-    .my-fund-btns { display: flex; gap: 10px; margin-top: 20px; }
-    .my-fund-btns div { flex: 1; background: rgba(255,255,255,0.15); padding: 8px; border-radius: 6px; text-align: center; font-size: 13px;}
-    .my-fund-white-area { background: #fff; border-radius: 12px 12px 0 0; margin-top: -10px; position: relative; padding: 15px 0;}
-    .my-fund-grid-menu { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; font-size: 12px; color: #333; margin-bottom: 15px; gap: 15px 0;}
-    .my-fund-grid-menu svg { width: 26px; height: 26px; fill: none; stroke: #666; stroke-width: 1.5; margin-bottom: 4px; }
-    .ref-profit { background: #fdf6f6; margin: 0 15px; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px;}
-    .ref-profit .left { font-weight: bold; color: #333;}
-    .ref-profit .right { color: #ff3b30; font-weight: bold;}
-    .my-fund-tabs { display: flex; padding: 15px; gap: 20px; font-size: 16px; color: #666;}
-    .my-fund-tabs span.active { color: #333; font-weight: bold;}
-    .my-fund-tabs span:last-child { margin-left: auto; font-size: 13px;}
-
-    /* ====== 页面 4：资产收益分析 ====== */
-    .nav-bar { display: flex; align-items: center; padding: 10px 15px; background: #fff; position: sticky; top: 0; z-index: 10; }
-    .nav-bar .back { font-size: 24px; color: #333; width: 40px; cursor: pointer; }
-    .nav-bar .title { flex: 1; text-align: center; font-size: 17px; font-weight: 500; }
-    .nav-bar .right-icon { width: 40px; text-align: right; font-size: 20px; color: #666; }
-    .analysis-top { display: flex; background: #fff; border-bottom: 1px solid #eee; }
-    .analysis-top div { flex: 1; text-align: center; padding: 15px 0; font-size: 15px; color: #666; cursor: pointer;}
-    .analysis-top div.active { color: #ff3b30; font-weight: bold; position: relative; }
-    .analysis-top div.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 30px; height: 3px; background: #ff3b30; border-radius: 2px; }
-    .progress-area { background: #fff; padding: 20px 15px 10px; }
-    .progress-title { font-size: 16px; font-weight: bold; margin-bottom: 15px; }
-    .progress-bar-bg { height: 8px; background: #eee; border-radius: 4px; display: flex; position: relative; margin-bottom: 10px; }
-    .progress-bar-green { height: 100%; background: #00a854; border-radius: 4px 0 0 4px; width: 74.95%;}
-    .progress-bar-orange { height: 100%; background: #ff3b30; border-radius: 0 4px 4px 0; width: 25.05%;}
-    .progress-avatar { position: absolute; top: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; transform: translateX(-50%); left: 74.95%; object-fit: cover;}
-    .progress-labels { display: flex; justify-content: space-between; font-size: 13px; }
-    .progress-labels .green { color: #00a854; }
-    .progress-labels .orange { color: #ff3b30; }
-    .view-tabs { display: flex; justify-content: center; gap: 15px; background: #fff; padding: 15px 0; margin-bottom: 10px; }
-    .view-tabs div { padding: 8px 20px; border-radius: 20px; background: #f5f5f5; font-size: 14px; color: #666; cursor: pointer; }
-    .view-tabs div.active { background: #ffeeee; color: #ff3b30; font-weight: bold; }
-    .cal-box { background: #fff; padding: 0 15px 15px; }
-    .cal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f5f5f5; margin-bottom: 15px; }
-    .cal-header .month-select { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: bold; }
-    .cal-header .month-select span { cursor: pointer; color: #ccc; padding: 0 5px; user-select: none; }
-    .cal-header .month-select span.active { color: #333; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
-    .cal-day { font-size: 12px; color: #888; padding: 10px 0; }
-    .cal-item { height: 60px; border-radius: 6px; background: #f7f7f7; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
-    .cal-item .d { font-size: 15px; font-weight: bold; color: #333; }
-    .cal-item .v { font-size: 11px; }
-    .cal-item.profit { background: #ffebee; } .cal-item.profit .v { color: #ff3b30; }
-    .cal-item.loss { background: #e8f5e9; } .cal-item.loss .v { color: #00a854; }
-    .cal-item.active { background: #007aff; } .cal-item.active .d, .cal-item.active .v { color: #fff; }
-    .cal-item.empty { background: transparent; }
-    .cal-item.zero { background: #f7f7f7; } .cal-item.zero .v { color: #999; }
-    .monthly-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 15px 15px; }
-    .m-card { border-radius: 8px; padding: 20px 10px; text-align: center; cursor: pointer; transition: opacity 0.2s;}
-    .m-card:active { opacity: 0.7; }
-    .m-card h4 { font-size: 22px; margin-bottom: 8px; }
-    .m-card p { font-size: 13px; }
-    .m-card .rate { font-size: 13px; margin-top: 4px; }
-    .bg-grey { background: #f2f2f2; color: #999; }
-    .bg-red { background: #ffebee; color: #ff3b30; }
-    .bg-green { background: #e8f5e9; color: #00a854; }
-    .bg-blue { background: #4a90e2; color: #fff; }
-    .yearly-area { background: #fff; padding: 15px; }
-    .yearly-title { text-align: center; color: #666; font-size: 15px; margin-bottom: 20px; }
-    .yearly-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding: 0 15px 15px;}
-    .yearly-card { border-radius: 8px; padding: 25px 10px; text-align: center; cursor: pointer; transition: opacity 0.2s; }
-    .yearly-card:active { opacity: 0.7; }
-    .yearly-card h4 { font-size: 26px; margin-bottom: 8px; }
-    .yearly-card p { font-size: 13px; }
-    .chart-box { background: #fff; padding: 15px; margin: 10px 0; }
-    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .chart-header h3 { font-size: 16px; }
-    .chart-wrapper { position: relative; height: 240px; border: 1px solid #f0f0f0; background: #fff; border-radius: 8px; overflow: hidden; margin-bottom: 10px;}
-    .chart-svg { width: 100%; height: 100%; position: absolute; top:0; left:0; }
-    .chart-tag { position: absolute; font-size: 11px; padding: 4px 8px; border-radius: 4px; color: #fff; z-index: 2; transform: translate(-50%, -50%); white-space: nowrap;}
-    .tag-red { background: #ff3b30; }
-    .tag-green { background: #00a854; }
-    .y-axis { position: absolute; left: 10px; top: 15px; bottom: 35px; display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; color: #999; z-index: 2;}
-    .y-axis div { background: #fff; padding-right: 5px; }
-    .x-axis { position: absolute; bottom: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-size: 10px; color: #999; z-index: 2;}
-    .grid-line { position: absolute; width: 100%; border-bottom: 1px dashed #f0f0f0; z-index: 1;}
-
-    /* ====== 页面 6：组合持有详情 ====== */
-    #page6 { background: #f5f5f5; padding-bottom: 70px; }
-    .p6-nav { display: flex; align-items: center; padding: 10px 15px; background: #fff; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #eee;}
-    .p6-nav .back { font-size: 24px; color: #333; width: 40px; cursor: pointer; }
-    .p6-nav .title { flex: 1; text-align: center; font-size: 17px; font-weight: bold; }
-    .p6-header { background: #fff; padding: 15px; margin-bottom: 10px; }
-    .p6-header h2 { font-size: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;}
-    .p6-header h2 span { font-size: 14px; color: #666; font-weight: normal;}
-    .p6-assets p { font-size: 13px; color: #666; margin-bottom: 5px;}
-    .p6-assets h1 { font-size: 38px; font-weight: bold; margin-bottom: 15px; }
-    .p6-stats { display: flex; justify-content: space-between; font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 15px;}
-    .p6-stats .col p { color: #666; margin-bottom: 5px; font-size: 13px;}
-    .p6-stats .col .val { font-size: 18px; font-weight: bold; }
-    .p6-icons { display: flex; justify-content: space-around; padding: 20px 0; border-bottom: 1px solid #eee;}
-    .p6-icon { text-align: center; font-size: 13px; color: #333; cursor: pointer;}
-    .p6-icon svg { width: 32px; height: 32px; fill: none; stroke: #333; stroke-width: 1.5; margin-bottom: 8px; }
-    .p6-banner { background: #fff5f0; margin: 15px; padding: 15px; border-radius: 8px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #ff3b30; font-weight: bold;}
-    .p6-chart-box { background: #fff; padding: 15px; margin-bottom: 10px; }
-    .p6-chart-box h3 { font-size: 18px; font-weight: bold; margin-bottom: 15px; }
-    .p6-chart-wrapper { position: relative; height: 240px; border-bottom: 1px solid #eee; padding-bottom: 20px; margin-bottom: 15px;}
-    .p6-y-axis { position: absolute; left: 0; top: 20px; bottom: 40px; display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; color: #999; z-index: 2;}
-    .p6-x-axis { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: space-between; font-size: 10px; color: #999; z-index: 2;}
-    .p6-chart-svg { width: 100%; height: 100%; position: absolute; top:0; left:0; padding-left: 50px; }
-    .p6-time-tabs { display: flex; border: 1px solid #eee; border-radius: 20px; overflow: hidden; font-size: 13px; text-align: center; }
-    .p6-time-tabs div { flex: 1; padding: 8px 0; color: #666; border-right: 1px solid #eee; }
-    .p6-time-tabs div:last-child { border-right: none; }
-    .p6-time-tabs div.active { background: #fff5f0; color: #ff3b30; }
-    .p6-donut-box { background: #fff; padding: 15px; margin-bottom: 10px; }
-    .p6-donut-box h3 { font-size: 18px; font-weight: bold; margin-bottom: 15px; display: flex; justify-content: space-between;}
-    .p6-donut-box h3 span { font-size: 14px; color: #666; font-weight: normal;}
-    .p6-donut { display: flex; align-items: center; gap: 20px; }
-    .p6-donut-circle { width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#ffb600 68.64%, #ff3b30 68.64%, #ff3b30 97.68%, #ff4081 97.68%); display: flex; justify-content: center; align-items: center; }
-    .p6-donut-inner { width: 80px; height: 80px; background: #fff; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 14px; color: #666;}
-    .p6-donut-legend { display: flex; flex-direction: column; gap: 10px; font-size: 14px;}
-    .p6-legend-item { display: flex; align-items: center; gap: 8px; }
-    .p6-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .p6-fund-list { background: #fff; padding: 15px; }
-    .p6-fund-list h3 { font-size: 18px; font-weight: bold; margin-bottom: 15px;}
-    .p6-fund-header { display: flex; justify-content: space-between; font-size: 13px; color: #999; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;}
-    .p6-fund-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 15px 0; cursor: pointer;}
-    .p6-fund-item:last-child { border-bottom: none; }
-    .p6-fund-item .left { flex: 1;}
-    .p6-fund-item .left h4 { font-size: 16px; color: #333; margin-bottom: 5px;}
-    .p6-fund-item .left p { font-size: 12px; color: #999;}
-    .p6-fund-item .mid { width: 100px; text-align: right;}
-    .p6-fund-item .mid h4 { font-size: 16px; color: #ff3b30; margin-bottom: 5px;}
-    .p6-fund-item .mid p { font-size: 12px; color: #999; text-align: right;}
-    .p6-fund-item .right { width: 80px; text-align: right; font-size: 16px; color: #00a854;}
-    .p6-bottom-bar { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; background: #fff; border-top: 1px solid #eee; z-index: 99;}
-    .p6-bottom-bar div { flex: 1; text-align: center; padding: 15px 0; font-size: 16px; color: #333; border-right: 1px solid #eee; }
-    .p6-bottom-bar div:last-child { background: #ff3b30; color: #fff; font-weight: bold; border-right: none;}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>微博基金</title>
+<link rel="apple-touch-icon" href="https://img.icons8.com/color/512/weibo.png">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#f2f2f2;color:#111;overflow:hidden}
+  #app{position:fixed;inset:0;background:#f2f2f2;overflow:hidden}
+  .page{position:absolute;inset:0;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;flex-direction:column}
+  .page.active{display:flex}
+  .page-inner{flex:1;padding-bottom:20px}
+  .red{color:#ff3b30}.green{color:#00a854}.gray{color:#999}
+  /* 顶部导航 */
+  .nav{height:44px;display:flex;align-items:center;padding:0 12px;font-size:16px;font-weight:600;background:#fff;position:sticky;top:0;z-index:20}
+  .nav .back{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:4px}
+  .nav .back svg{width:20px;height:20px;stroke:#111;fill:none;stroke-width:2}
+  .nav .title{flex:1}
+  /* 编辑按钮 */
+  .edit-fab{position:fixed;right:14px;bottom:84px;z-index:999;background:#111;color:#fff;border:none;border-radius:22px;padding:10px 16px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;gap:6px}
+  .edit-fab.save{background:#ff3b30}
+  [contenteditable="true"]{outline:1px dashed #ff3b30;background:#fff9f9;border-radius:4px}
+  /* Page1 */
+  .p1-head{background:#fff;padding:18px 16px 0;display:flex;gap:14px;align-items:center}
+  .avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .p1-name{font-size:18px;font-weight:700}
+  .p1-bio{font-size:12px;color:#888;margin-top:4px}
+  .p1-stats{display:flex;background:#fff;padding:14px 0;margin-top:10px;border-bottom:1px solid #f0f0f0}
+  .p1-stat{flex:1;text-align:center}
+  .p1-stat b{font-size:17px;font-weight:700;display:block}
+  .p1-stat span{font-size:11px;color:#999}
+  .wallet-entry{margin:12px;background:#fff;border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px rgba(0,0,0,.04);cursor:pointer}
+  .wallet-icon{width:42px;height:42px;border-radius:12px;background:#fff7e6;display:flex;align-items:center;justify-content:center}
+  .wallet-icon svg{width:24px;height:24px;stroke:#e6a700;fill:none;stroke-width:2}
+  .wallet-entry .txt{flex:1}
+  .wallet-entry .txt b{font-size:15px}
+  .wallet-entry .txt p{font-size:12px;color:#999;margin-top:2px}
+  .chev{width:18px;height:18px;stroke:#bbb;fill:none;stroke-width:2}
+  .p1-list{margin:0 12px 12px;background:#fff;border-radius:12px;overflow:hidden}
+  .p1-row{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid #f5f5f5;gap:12px}
+  .p1-row:last-child{border-bottom:none}
+  .p1-row .ico{width:22px;height:22px;stroke:#666;fill:none;stroke-width:1.8}
+  .p1-row .lbl{flex:1;font-size:14px}
+  /* Page2 钱包 */
+  .wallet-top{background:linear-gradient(160deg,#ffd44d 0%,#ffc107 55%,#f7b500 100%);padding:20px 16px 28px;color:#4a3200;border-radius:0 0 22px 22px}
+  .wallet-top h2{font-size:15px;font-weight:600;opacity:.85}
+  .wallet-bal{font-size:34px;font-weight:800;margin-top:8px;letter-spacing:-1px}
+  .wallet-sub{font-size:12px;opacity:.75;margin-top:6px}
+  .wallet-grid{margin:-16px 12px 0;background:#fff;border-radius:14px;padding:18px 8px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .wcell{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+  .wcell svg{width:26px;height:26px;stroke:#555;fill:none;stroke-width:1.7}
+  .wcell span{font-size:11px;color:#555}
+  .wallet-banner{margin:14px 12px;background:#fff;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+  .wallet-banner .bx{width:44px;height:44px;border-radius:10px;background:#fff1f0;display:flex;align-items:center;justify-content:center}
+  .wallet-banner svg{width:24px;height:24px;stroke:#ff3b30;fill:none;stroke-width:1.8}
+  .wallet-banner b{font-size:14px}
+  .wallet-banner p{font-size:12px;color:#999;margin-top:3px}
+  /* Page3 基金首页 */
+  .fund-top{background:linear-gradient(150deg,#ff5a4f 0%,#ff3b30 60%,#e0241a 100%);color:#fff;padding:18px 18px 26px;border-radius:0 0 20px 20px}
+  .fund-top .label{font-size:13px;opacity:.85}
+  .fund-top .total{font-size:36px;font-weight:800;margin-top:6px;letter-spacing:-1px}
+  .fund-top .latest{margin-top:14px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);padding:8px 14px;border-radius:20px;font-size:13px;cursor:pointer}
+  .fund-top .latest b{font-weight:700}
+  .fund-top .latest svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2}
+  .fund-card{margin:14px 12px;background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+  .fund-card .row1{display:flex;align-items:center;gap:10px}
+  .fund-card .tag{font-size:11px;color:#ff3b30;border:1px solid #ffd3cf;border-radius:4px;padding:1px 5px}
+  .fund-card h3{font-size:16px;font-weight:700}
+  .fund-card .code{font-size:12px;color:#999;margin-top:2px}
+  .fund-card .metrics{display:flex;margin-top:14px;gap:20px}
+  .fund-card .metrics div b{font-size:18px;font-weight:700;display:block}
+  .fund-card .metrics div span{font-size:11px;color:#999}
+  /* 底部 tabbar */
+  .tabbar{height:54px;background:#fff;border-top:1px solid #eee;display:flex;position:sticky;bottom:0;z-index:15}
+  .tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:#999}
+  .tabbar .tab.on{color:#ff3b30}
+  .tabbar .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+  /* Page4 收益分析 */
+  .tabs{display:flex;background:#fff;padding:8px 12px;gap:8px;position:sticky;top:44px;z-index:18;border-bottom:1px solid #f0f0f0}
+  .tabs .tab{padding:6px 16px;border-radius:16px;font-size:13px;color:#666;background:#f2f2f2;cursor:pointer}
+  .tabs .tab.on{background:#ff3b30;color:#fff}
+  .sub-tabs{display:flex;gap:8px;padding:10px 12px}
+  .sub-tabs .st{padding:5px 14px;border-radius:14px;font-size:12px;background:#f2f2f2;color:#666;cursor:pointer}
+  .sub-tabs .st.on{background:#111;color:#fff}
+  .chart-wrap{margin:4px 12px;background:#fff;border-radius:12px;padding:12px 8px 8px;position:relative}
+  .chart-svg{width:100%;height:200px;display:block}
+  .yaxis,.xaxis{font-size:9px;fill:#999}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:8px 12px 16px}
+  .cal-head{font-size:10px;color:#999;text-align:center;padding:4px 0}
+  .cal-day{aspect-ratio:1/1.05;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;background:#fff;border:1px solid #f2f2f2}
+  .cal-day .d{font-size:10px;color:#666}
+  .cal-day .v{font-size:9px;margin-top:1px;font-weight:600}
+  .cal-day.off{background:#f7f7f7;color:#bbb}
+  .cal-day.off .v{color:#bbb}
+  .cal-day.empty{background:transparent;border:none}
+  .cal-day .v.r{color:#ff3b30}.cal-day .v.g{color:#00a854}
+  .month-block{margin:0 12px 14px;background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .month-block .m{font-size:15px;font-weight:700}
+  .month-block .m span{font-size:11px;color:#999;font-weight:400;margin-left:6px}
+  .month-block .val{font-size:16px;font-weight:700}
+  .hot{margin:6px 12px 20px}
+  .hot h4{font-size:14px;margin-bottom:8px}
+  .hot-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  .hot-card{min-width:140px;background:#fff;border:1px solid #eee;border-radius:10px;padding:12px;flex-shrink:0}
+  .hot-card .nm{font-size:12px;color:#333;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hot-card .rt{font-size:16px;font-weight:700;margin-top:8px}
+  .hot-card .cd{font-size:10px;color:#999;margin-top:2px}
+  /* Page5 基金-我的 */
+  .me-top{background:linear-gradient(150deg,#ff5a4f,#e0241a);padding:22px 18px 30px;color:#fff;border-radius:0 0 20px 20px;display:flex;gap:14px;align-items:center}
+  .me-top .av{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.7)}
+  .me-top .nm{font-size:17px;font-weight:700}
+  .me-top .sub{font-size:12px;opacity:.85;margin-top:3px}
+  .me-assets{background:#fff;margin:-16px 12px 0;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .me-assets .row{display:flex;justify-content:space-between;align-items:flex-end}
+  .me-assets .big{font-size:30px;font-weight:800;letter-spacing:-1px}
+  .me-assets .lbl{font-size:12px;color:#999}
+  .me-assets .mini{display:flex;gap:24px;margin-top:14px}
+  .me-assets .mini div b{font-size:15px;font-weight:700;display:block}
+  .me-assets .mini div span{font-size:11px;color:#999}
+  .me-hold{margin:14px 12px;background:#fff;border-radius:12px;overflow:hidden}
+  .me-hold .h{display:flex;align-items:center;padding:16px;gap:12px;cursor:pointer}
+  .me-hold .h .fic{width:40px;height:40px;border-radius:10px;background:#fff1f0;display:flex;align-items:center;justify-content:center}
+  .me-hold .h svg{width:22px;height:22px;stroke:#ff3b30;fill:none;stroke-width:1.8}
+  .me-hold .h .t{flex:1}
+  .me-hold .h .t b{font-size:15px}
+  .me-hold .h .t p{font-size:12px;color:#999;margin-top:3px}
+  /* Page6 组合持有详情 */
+  .p6-top{background:linear-gradient(150deg,#ff5a4f,#e0241a);color:#fff;padding:20px 18px 28px;border-radius:0 0 20px 20px}
+  .p6-top .lbl{font-size:13px;opacity:.85}
+  .p6-top .big{font-size:38px;font-weight:800;margin-top:6px;letter-spacing:-1.5px}
+  .p6-top .metrics{display:flex;gap:24px;margin-top:16px}
+  .p6-top .metrics div b{font-size:15px;font-weight:700;display:block}
+  .p6-top .metrics div span{font-size:11px;opacity:.8}
+  .p6-icons{display:flex;background:#fff;margin:-14px 12px 0;border-radius:14px;padding:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.06);position:relative;z-index:2}
+  .p6-icons .ic{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#555;cursor:pointer}
+  .p6-icons .ic svg{width:24px;height:24px;stroke:#555;fill:none;stroke-width:1.7}
+  .p6-card{margin:14px 12px;background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 5px rgba(0,0,0,.04)}
+  .p6-card h4{font-size:14px;margin-bottom:10px}
+  .ring-wrap{display:flex;align-items:center;gap:16px}
+  .ring-legend{flex:1;font-size:12px}
+  .ring-legend .lg{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .ring-legend .dot{width:10px;height:10px;border-radius:2px}
+  .ring-legend .pct{margin-left:auto;font-weight:700}
+  .fund-list .fr{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid #f5f5f5;gap:10px}
+  .fund-list .fr:last-child{border-bottom:none}
+  .fund-list .fr .info{flex:1;min-width:0}
+  .fund-list .fr .info b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fund-list .fr .info span{font-size:11px;color:#999}
+  .fund-list .fr .amt{text-align:right}
+  .fund-list .fr .amt b{font-size:13px}
+  .fund-list .fr .amt span{font-size:11px;display:block}
+  .empty-tip{text-align:center;color:#bbb;font-size:12px;padding:20px}
+  .hidden{display:none!important}
+</style>
 </head>
 <body>
+<div id="app">
 
-  <button class="edit-btn" id="btn-page1" onclick="toggleEdit('page1')">✏️ 编辑数据</button>
-  <button class="edit-btn" id="btn-page2" onclick="toggleEdit('page2')">✏️ 编辑数据</button>
-  <button class="edit-btn" id="btn-page3" onclick="toggleEdit('page3')">✏️ 编辑数据</button>
-  <button class="edit-btn" id="btn-page5" onclick="toggleEdit('page5')">✏️ 编辑数据</button>
-  <button class="edit-btn" id="btn-page4" onclick="toggleEdit('page4')">✏️ 编辑数据</button>
-  <button class="edit-btn" id="btn-page6" onclick="toggleEdit('page6')">✏️ 编辑数据</button>
-
-  <!-- ================= 页面 1 ================= -->
-  <div id="page1" class="page active">
-    <div class="top-bar"><span>👤+</span><span>📷</span><span>⚙️</span></div>
-    <div class="profile-section">
-      <div class="profile-info-top">
-        <img src="https://images.unsplash.com/photo-1595959183082-7b570b7e08e2?q=80&w=200&auto=format&fit=crop" alt="头像">
-        <div class="profile-text">
-          <h2 contenteditable="false" data-key="u_name">废话一大堆 0619</h2>
-          <p contenteditable="false" data-key="u_desc">简介：暂无简介</p>
-          <div class="status-btn">😊 状态</div>
-        </div>
-      </div>
-      <div class="svip-banner">
-        <div class="left"><span>👑 SVIP 已过期654天</span><span>会员新权益上新 ></span></div>
-        <div class="right-btn">会员中心</div>
+<!-- ============ Page 1 我的 ============ -->
+<section class="page active" id="page1">
+  <div class="page-inner">
+    <div class="nav"><div class="title">我的</div></div>
+    <div class="p1-head">
+      <img class="avatar" src="https://images.unsplash.com/photo-1502685104226-ee32379fefbe?w=200&q=80" alt="头像">
+      <div>
+        <div class="p1-name" data-key="p1_name">财经小透明</div>
+        <div class="p1-bio" data-key="p1_bio">记录每一笔收益 · 稳健投资</div>
       </div>
     </div>
-    <div class="stats-bar">
-      <div class="stat-item"><div class="num" contenteditable="false" data-key="s_wb">489</div><div class="label">微博</div></div>
-      <div class="stat-item"><div class="num" contenteditable="false" data-key="s_gz">1249</div><div class="label">关注</div></div>
-      <div class="stat-item"><div class="num" contenteditable="false" data-key="s_fs">363</div><div class="label">粉丝</div></div>
-      <div class="stat-item"><div class="num" contenteditable="false" data-key="s_fk">13</div><div class="label">访客</div></div>
+    <div class="p1-stats">
+      <div class="p1-stat"><b data-key="p1_weibo">1286</b><span>微博</span></div>
+      <div class="p1-stat"><b data-key="p1_follow">356</b><span>关注</span></div>
+      <div class="p1-stat"><b data-key="p1_fans">8.6万</b><span>粉丝</span></div>
+      <div class="p1-stat"><b data-key="p1_visitors">12.3万</b><span>访客</span></div>
     </div>
-    <div class="grid-menu">
-      <div class="grid-item"><div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>我的相册</div>
-      <div class="grid-item"><div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></div>赞/收藏</div>
-      <div class="grid-item"><div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>浏览记录</div>
-      <div class="grid-item"><div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg></div>草稿箱</div>
-      <div class="grid-item" onclick="goToPage('page2')"><div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"></path><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path><path d="M18 12a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2v-6h-2z"></path></svg></div>我的钱包</div>
-      <div class="grid-item"><div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="red-dot"></span></div>微博购订单</div>
-      <div class="grid-item"><div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg></div>创作中心</div>
-      <div class="grid-item"><div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>广告中心</div>
-    </div>
-    <div class="task-section">
-      <div class="task-header"><span class="active">用户任务</span><span>微博购</span><span>短剧</span><span>稀缺装扮</span></div>
-      <div class="task-content">
-        <div class="task-item"><h4>每日签到领奖励</h4><p>点击领10积分</p></div>
-        <div class="btn-orange">签到</div>
-        <div class="task-item" style="text-align: right;"><h4>金鸡冷热知识赛</h4><p style="color: #999;">光影记忆等你来战</p></div>
+    <div class="wallet-entry" onclick="go('page2')">
+      <div class="wallet-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.2"/></svg>
       </div>
+      <div class="txt"><b>我的钱包</b><p>基金 · 理财 · 零钱</p></div>
+      <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
     </div>
-    <div class="wallet-preview" onclick="goToPage('page2')">
-      <div class="wallet-header"><span class="title">我的钱包</span><span class="more">查看详情 ></span></div>
-      <div class="wallet-grid">
-        <div class="wallet-col"><h4><span style="color:#ff3b30;">●</span> 3.07<span>万</span></h4><p>可借额度</p></div>
-        <div class="wallet-col"><h4>租·手机</h4><p>抢iphone18</p></div>
-        <div class="wallet-col"><h4>5888额度</h4><p>已临时开通</p></div>
-        <div class="wallet-col"><h4>钱包</h4><p>金融资产</p></div>
-      </div>
-    </div>
-    <div class="recent-visits">
-      <div class="recent-header"><span>我的经常访问</span><span>查看全部 ></span></div>
-      <div class="avatar-list">
-        <div class="avatar-item"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop" alt=""><div class="vip-dot">V</div><div class="red-dot"></div></div>
-        <div class="avatar-item"><img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=150&h=150&fit=crop" alt=""><div class="vip-dot">V</div><div class="red-dot"></div></div>
-        <div class="avatar-item"><img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=150&h=150&fit=crop" alt=""><div class="vip-dot">V</div><div class="red-dot"></div></div>
-      </div>
-    </div>
-    <div class="bottom-nav">
-      <div class="nav-item"><div class="nav-icon-wrap"><i>🏠</i><div class="nav-badge">3</div></div>首页</div>
-      <div class="nav-item"><div class="nav-icon-wrap"><i>📺</i></div>视频</div>
-      <div class="nav-item"><div class="nav-icon-wrap"><i>🔍</i></div>发现</div>
-      <div class="nav-item"><div class="nav-icon-wrap"><i>✉️</i><div class="nav-badge">695</div></div>消息</div>
-      <div class="nav-item active"><div class="nav-icon-wrap"><i>👤</i></div>我</div>
+    <div class="p1-list">
+      <div class="p1-row"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg><span class="lbl">我的收益</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="p1-row"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg><span class="lbl">账单明细</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="p1-row"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="lbl">设置</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
     </div>
   </div>
+  <button class="edit-fab" data-page="page1">✏️ 编辑数据</button>
+</section>
 
-  <!-- ================= 页面 2：钱包 ================= -->
-  <div id="page2" class="page">
-    <div class="wallet-header-new">
-      <div class="wallet-nav"><div onclick="goToPage('page1')" style="cursor:pointer;">‹</div><div>微博钱包</div><div style="font-size: 20px;">⚙️</div></div>
-      <div class="wallet-main-card">
-        <div class="wallet-top-banner"><div class="icon">✧</div><div style="font-size: 14px;">** 暂未获取到等级信息</div></div>
-        <div class="wallet-data-row">
-          <div class="wallet-data-col"><p>钱包余额(元) 👁️</p><h2 contenteditable="false" data-key="w_bal">10.89</h2><div class="sub-text">🎁 幸运抽奖百分百 ></div></div>
-          <div class="wallet-data-col"><p>最高可借(元) <span style="background:#ff3b30; color:#fff; font-size:10px; padding:1px 4px; border-radius:4px;">放款快</span></p><h2 contenteditable="false" data-key="w_loan">30700</h2><div class="sub-text">🚀 极速到账去借款! ></div></div>
-        </div>
-        <div class="wallet-user-row">
-          <div class="wallet-user-info"><img src="https://images.unsplash.com/photo-1595959183082-7b570b7e08e2?q=80&w=200&auto=format&fit=crop" alt=""><span contenteditable="false" data-key="w_name">废话一大堆0619</span><span class="tag">💰 开通</span></div>
-          <div class="wallet-user-right">成长值 0/0 ></div>
-        </div>
+<!-- ============ Page 2 钱包 ============ -->
+<section class="page" id="page2">
+  <div class="page-inner">
+    <div class="nav"><div class="back" onclick="go('page1')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><div class="title">微博钱包</div></div>
+    <div class="wallet-top">
+      <h2>账户总资产（元）</h2>
+      <div class="wallet-bal" data-key="p2_balance">12,680.55</div>
+      <div class="wallet-sub" data-key="p2_sub">昨日收益 +18.32 · 累计收益 +1,204.66</div>
+    </div>
+    <div class="wallet-grid">
+      <div class="wcell" onclick="go('page3')">
+        <svg viewBox="0 0 24 24"><path d="M4 18V8M9 18V5M14 18v-6M19 18V9"/></svg><span>基金</span>
       </div>
-      <div class="small-circles">
-        <div class="circle-item"><div class="circle-icon"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 12v10H4V12"></path><path d="M2 7h20v5H2z"></path><path d="M12 22V7"></path><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg></div>福利</div>
-        <div class="circle-item"><div class="circle-icon"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg></div>积分</div>
-        <div class="circle-item"><div class="circle-icon"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle></svg></div>微币</div>
-        <div class="circle-item"><div class="circle-icon"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"></path><path d="M4 9h16"></path><path d="M9 20V9"></path></svg></div>卡券</div>
+      <div class="wcell"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16"/></svg><span>零钱</span></div>
+      <div class="wcell"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg><span>理财</span></div>
+      <div class="wcell"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-3-6 3z"/></svg><span>保险</span></div>
+      <div class="wcell"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>账单</span></div>
+      <div class="wcell"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8"/></svg><span>更多</span></div>
+      <div class="wcell"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg><span>充值</span></div>
+      <div class="wcell"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>提现</span></div>
+    </div>
+    <div class="wallet-banner">
+      <div class="bx"><svg viewBox="0 0 24 24"><path d="M4 18V8M9 18V5M14 18v-6M19 18V9"/></svg></div>
+      <div><b>安达精选指数基金</b><p>近一年收益 +12.36% · 稳健增值</p></div>
+    </div>
+  </div>
+  <button class="edit-fab" data-page="page2">✏️ 编辑数据</button>
+</section>
+
+<!-- ============ Page 3 基金首页 ============ -->
+<section class="page" id="page3">
+  <div class="page-inner">
+    <div class="nav"><div class="back" onclick="go('page2')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><div class="title">基金</div></div>
+    <div class="fund-top">
+      <div class="label">总资产（元）</div>
+      <div class="total" data-key="p3_total">339,477.52</div>
+      <div class="latest" onclick="go('page4')">
+        <span>最新收益</span><b class="red" data-key="p3_latest">+1,286.42</b>
+        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
       </div>
-      <div class="daily-bonus-bar">领取每日专属福利 ⌄</div>
-      <div class="big-grid-container">
-        <div class="big-grid-item"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg></div>借钱<p>领尊享特权</p></div>
-        <div class="big-grid-item"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg></div>租赁·手机</div>
-        <div class="big-grid-item" onclick="goToPage('page3')"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div><span style="color:#0066cc; font-weight:bold;">基金</span></div>
-        <div class="big-grid-item"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></div>福利赏<p>开启幸运赏</p></div>
-        <div class="big-grid-item"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>免费定制</div>
-        <div class="big-grid-item"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></div>幸运抽奖</div>
-        <div class="big-grid-item"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z"></path></svg></div>数字藏品</div>
-        <div class="big-grid-item"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10H12V2z"></path><path d="M12 12L2.5 12.5"></path><path d="M12 12l7.5 7.5"></path></svg></div>MBTI测试</div>
-        <div class="big-grid-item"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></div>抽好运</div>
-        <div class="big-grid-item"><div class="icon-bg"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 12h.01M18 12h.01"></path></svg></div>玩一玩</div>
-      </div>
-      <div class="loan-banner">
-        <div class="loan-header"><span>借钱</span><div class="loan-tags"><span>✅ 息费透明</span><span>✅ 快速到账</span><span>✅ 持牌机构</span></div></div>
-        <div class="loan-content"><div><p style="font-size: 13px; color: #666; margin-bottom: 5px;">可借额度 (元)</p><h2 contenteditable="false" data-key="w_loan2">30700</h2></div><div class="btn-borrow">去借款</div></div>
-        <div class="loan-footer">🥰 综合年化成本(单利)7.2%-24%</div>
-      </div>
-      <div class="ad-cards">
-        <div class="ad-card red"><h4>狂欢租新机</h4><p>低价免押</p><div class="ad-btn" style="background: #ff3b30; color:#fff;">免押抢租</div></div>
-        <div class="ad-card yellow"><h4>积分兑会员</h4><p>1元起兑</p><div class="ad-btn" style="background: #ffb600; color:#fff;">一键兑换</div></div>
-        <div class="ad-card pink"><h4>一键查看</h4><p>解锁微博等级</p><div class="ad-btn" style="background: #ff3b30; color:#fff;">免费领会员</div></div>
-      </div>
-      <div class="channel-tabs"><span class="active">金融理财</span><span>娱乐购物</span><span>生活服务</span><span>更多频道</span></div>
-      <div class="section-block">
-        <h3>娱乐购物</h3>
-        <div class="grid-5">
-          <div><div class="icon">⏰</div>早起打卡</div><div><div class="icon">🔄</div>旧手机换钱</div><div><div class="icon">🎁</div>福利赏</div><div><div class="icon">👑</div>联合会员</div><div><div class="icon">💎</div>微博会员</div>
-          <div><div class="icon">🎁</div>绝版装扮</div><div><div class="icon">💎</div>数字藏品</div><div><div class="icon">🎡</div>幸运抽奖</div><div><div class="icon">🖼️</div>免费定制</div><div><div class="icon">📈</div>测运势</div>
-        </div>
-      </div>
-      <div class="section-block">
-        <h3>生活服务</h3>
-        <div class="grid-5">
-          <div><div class="icon">⚽</div>彩鲸世界杯</div><div><div class="icon">❤️</div>微公益</div><div><div class="icon">🧧</div>红包</div><div><div class="icon">👕</div>旧衣换现金</div><div><div class="icon">🎬</div>电影票</div>
-          <div><div class="icon">🛡️</div>黑猫投诉</div><div><div class="icon">🧠</div>MBTI测试</div><div><div class="icon">🔋</div>充值中心</div><div><div class="icon">🏠</div>生活缴费</div><div><div class="icon">📚</div>微博课堂</div>
-        </div>
+    </div>
+    <div class="fund-card" onclick="go('page6')">
+      <div class="row1"><span class="tag">指数型</span><h3 data-key="p3_fund_name">安达精选指数基金</h3></div>
+      <div class="code" data-key="p3_fund_code">代码 008888 · 中高风险</div>
+      <div class="metrics">
+        <div><b class="red" data-key="p3_fund_day">+1.28%</b><span>日涨幅</span></div>
+        <div><b class="red" data-key="p3_fund_year">+12.36%</b><span>近一年</span></div>
+        <div><b data-key="p3_fund_hold">持有 339,477.52</b><span>持仓金额</span></div>
       </div>
     </div>
   </div>
+  <div class="tabbar">
+    <div class="tab on"><svg viewBox="0 0 24 24"><path d="M4 18V8M9 18V5M14 18v-6M19 18V9"/></svg><span>基金</span></div>
+    <div class="tab" onclick="go('page5')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg><span>我的</span></div>
+  </div>
+  <button class="edit-fab" data-page="page3">✏️ 编辑数据</button>
+</section>
 
-  <!-- ================= 页面 3：基金首页 ================= -->
-  <div id="page3" class="page">
-    <div class="fund-top-bg">
-      <div style="position: absolute; top: 15px; left: 15px; font-size: 24px; color: #fff; cursor:pointer;" onclick="goToPage('page2')">‹</div>
-      <div class="fund-search"><span>🔍</span> 请输入基金简称/代码/组合名称</div>
-      <div class="fund-asset-row">
-        <div class="fund-asset-item">
-          <h4>总资产(元) 👁️ <span style="background:#fff; color:#ff3b30; border-radius:4px; padding:0 4px; font-size:10px; font-weight:bold;">免</span> 全场免申购费</h4>
-          <div class="val" contenteditable="false" data-key="totalAsset">336,201.01</div>
-        </div>
-        <div class="fund-asset-item" style="text-align: right;" onclick="goToPage('page5')">
-          <h4 style="justify-content: flex-end;">最新收益(元) <span>></span></h4>
-          <div class="profit-val"><span contenteditable="false" data-key="latestProfit">-1,948.29</span></div>
-        </div>
-      </div>
+<!-- ============ Page 4 资产收益分析 ============ -->
+<section class="page" id="page4">
+  <div class="page-inner">
+    <div class="nav"><div class="back" onclick="go('page3')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><div class="title">资产收益分析</div></div>
+    <div class="tabs"><div class="tab on">收益分析</div></div>
+    <div class="sub-tabs">
+      <div class="st on" data-view="day">收益日历</div>
+      <div class="st" data-view="month">收益月历</div>
+      <div class="st" data-view="year">收益年历</div>
     </div>
-    <div class="star-fund-card">
-      <div style="text-align: center;"><span class="star-tag">💰 明星基金</span></div>
-      <h3>灵活配置聚焦科技赛道</h3><h4>易方达产业机遇混合C</h4>
-      <div class="big-rate-area">
-        <div class="rate">14.96%</div><div class="desc">近一年涨幅</div>
-        <div class="tags-right"><span>额度有限</span><span>支持日定投</span><span>黄仁勋回归</span></div>
+    <div id="p4-calendar"></div>
+    <div id="p4-month"></div>
+    <div id="p4-year" class="hidden">
+      <div class="chart-wrap">
+        <svg class="chart-svg" id="yearChart" viewBox="0 0 340 200" preserveAspectRatio="none"></svg>
       </div>
-      <div style="display: flex; gap:10px;">
-        <div style="flex:1; background:#4a90e2; color:#fff; text-align:center; padding:12px; border-radius:25px; font-weight:bold; font-size:15px;">一键投英伟达</div>
-        <div class="btn-buy-red" style="flex:1; margin-top:0; padding:12px;">立即买入</div>
-      </div>
+      <div class="empty-tip">全年累计收益 <b class="red" data-key="p4_year_total">+7,028.34</b> · 累计收益率 <b class="red" data-key="p4_year_rate">+2.07%</b></div>
     </div>
-    <div class="fund-grid-5">
-      <div><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></div>基金排行</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4z"></path><path d="M4 10c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg></div>备用金</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg></div>债基正收益</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg></div>11月推荐</div>
-      <div><div class="icon red"><svg viewBox="0 0 24 24" stroke="#ff3b30"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></div>VIP会员</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></div>榜单中心</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></div>今日热搜</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></div>新发基金</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4z"></path><path d="M4 10c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg></div>指数监控</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></div>香港互认</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></div>我的定投</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4z"></path><path d="M4 10c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg></div>卡券红包</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></div>黄金基金</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></div>QD额度榜</div>
-      <div><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></div>全部功能</div>
-    </div>
-    <div class="blue-ad"><h3>互认基金精选专区</h3><p>没有限购额度，一键布局环球资产</p><span>立即进入</span></div>
-    <div class="fund-bottom-nav">
-      <div class="fund-nav-item active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>首页</div>
-      <div class="fund-nav-item"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>自选</div>
-      <div class="fund-nav-item"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>选基</div>
-      <div class="fund-nav-item"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>投顾</div>
-      <div class="fund-nav-item"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>我的</div>
+    <div class="hot">
+      <h4>近期热门</h4>
+      <div class="hot-scroll" id="hotScroll"></div>
     </div>
   </div>
+  <button class="edit-fab" data-page="page4">✏️ 编辑数据</button>
+</section>
 
-  <!-- ================= 页面 5：基金“我的” ================= -->
-  <div id="page5" class="page">
-    <div class="my-fund-top">
-      <div style="position: absolute; top: 15px; left: 15px; font-size: 24px; color: #fff; cursor:pointer;" onclick="goToPage('page3')">‹</div>
-      <div class="my-fund-user"><img src="https://images.unsplash.com/photo-1595959183082-7b570b7e08e2?q=80&w=200&auto=format&fit=crop" alt=""><span>马 * ></span><span style="background: rgba(0,0,0,0.2); padding: 2px 8px; border-radius: 10px;">积极型</span><span style="background: #333; color: #ffd700; padding: 2px 8px; border-radius: 10px;">V会员V2 ></span></div>
-      <div class="my-fund-assets">
-        <p>总资产(元) 👁️ <span style="border: 1px solid rgba(255,255,255,0.5); padding: 1px 6px; border-radius: 10px;" onclick="goToPage('page4')">分析</span></p>
-        <h2 contenteditable="false" data-key="m_asset">334,017.24</h2>
-      </div>
-      <div class="my-fund-stats">
-        <div class="col"><p>最新收益(元)</p><div class="val" contenteditable="false" data-key="m_profit">-2,181.63</div></div>
-        <div class="col"><p>持有收益(元) ⓘ</p><div class="val" contenteditable="false" data-key="m_hold">0.00</div></div>
-        <div class="col"><p>累计收益(元) ⓘ</p><div class="val" contenteditable="false" data-key="m_total">-89,352.51</div></div>
-      </div>
-      <div class="my-fund-btns"><div>🎁 已免77.45元 ></div><div>公开我的实盘 ></div></div>
+<!-- ============ Page 5 基金-我的 ============ -->
+<section class="page" id="page5">
+  <div class="page-inner">
+    <div class="nav"><div class="back" onclick="go('page3')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><div class="title">我的</div></div>
+    <div class="me-top">
+      <img class="av" src="https://images.unsplash.com/photo-1502685104226-ee32379fefbe?w=200&q=80" alt="头像">
+      <div><div class="nm" data-key="p5_name">财经小透明</div><div class="sub" data-key="p5_sub">基金账户 · 已实名</div></div>
     </div>
-    <div class="my-fund-white-area">
-      <div class="my-fund-grid-menu">
-        <div><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>交易记录</div>
-        <div onclick="goToPage('page4')"><svg viewBox="0 0 24 24"><path d="M12 20v-6M6 20V10M18 20V4"></path></svg>收益明细</div>
-        <div><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4z"></path><path d="M4 10c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>备用金</div>
-        <div><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"></path><path d="M4 9h16"></path><path d="M9 20V9"></path></svg>卡券红包</div>
-        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>我的定投</div>
-        <div><svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>我的组合</div>
-        <div><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>我的自选</div>
-        <div><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>大额转入</div>
-        <div><svg viewBox="0 0 24 24"><path d="M12 20v-6M6 20V10M18 20V4"></path></svg>订阅实盘</div>
-        <div><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>活动</div>
+    <div class="me-assets">
+      <div class="row"><div><div class="lbl">总资产（元）</div><div class="big" data-key="p5_total">339,477.52</div></div></div>
+      <div class="mini">
+        <div><b class="red" data-key="p5_profit">+7,028.34</b><span>累计收益</span></div>
+        <div><b class="red" data-key="p5_rate">+2.07%</b><span>累计收益率</span></div>
       </div>
-      <div class="ref-profit">
-        <div class="left">11月参考盈亏</div>
-        <div class="right" contenteditable="false" data-key="m_ref" style="color: #ff3b30 !important;">-1.98% -6,754.22 ∧</div>
-      </div>
-      <div style="padding: 0 15px 15px;">
-        <div style="height: 6px; background: #eee; border-radius: 3px; margin-top: 10px; overflow: hidden;"><div style="width: 28.16%; height: 100%; background: #ff3b30; border-radius: 3px;"></div></div>
-        <div style="font-size: 11px; color: #999; margin-top: 5px; text-align: right;">超过28.16%微博用户</div>
-      </div>
-      <div class="my-fund-tabs"><span class="active">全部</span><span>基金</span><span>组合</span><span>全部银行卡 ▼</span></div>
-      <div style="background:#fff; padding: 0 15px 15px;">
-        <div style="display:flex; justify-content:space-between; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px; font-size: 13px; color: #666;">
-          <div contenteditable="false" data-key="ada_h1">名称</div><div contenteditable="false" data-key="ada_h2">金额/最新收益</div><div contenteditable="false" data-key="ada_h3">累计收益/率</div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px; cursor:pointer;" onclick="goToPage('page6')">
-          <div style="font-size: 15px; font-weight: bold;" contenteditable="false" data-key="ada_name">安达精选指数基金</div>
-          <div style="text-align: right;">
-            <div style="font-size: 15px; font-weight: bold;" contenteditable="false" data-key="ada_val1">334,018.61</div>
-            <div style="font-size: 13px; color: #ff3b30;" contenteditable="false" data-key="ada_val2">-2,181.63</div>
-          </div>
-          <div style="text-align: right;">
-            <div style="font-size: 15px; font-weight: bold; color: #ff3b30;" contenteditable="false" data-key="ada_val3">4,752.31</div>
-            <div style="font-size: 13px; color: #ff3b30;" contenteditable="false" data-key="ada_val4">1.42%</div>
-          </div>
-        </div>
-        <div style="background: #f5f5f5; border-radius: 4px; padding: 10px; font-size: 12px; color: #666; text-align: center;" contenteditable="false" data-key="ada_desc">收益稳健，长期持有更安心。</div>
-      </div>
-      <div style="display: flex; gap: 15px; padding: 15px; background: #fff;">
-        <div style="flex: 1; text-align: center; border: 1px solid #ff3b30; color: #ff3b30; border-radius: 20px; padding: 10px 0; font-weight: bold;">去购买基金</div>
-        <div style="flex: 1; text-align: center; border: 1px solid #ff3b30; color: #ff3b30; border-radius: 20px; padding: 10px 0; font-weight: bold;">+ 创建我的组合</div>
-      </div>
-      <div style="text-align: center; padding: 15px; font-size: 14px; color: #666;">看看更多基金 ></div>
-      <div class="hot-funds" style="padding: 15px; background: #f5f5f5; margin-top: 10px;">
-        <h3 style="font-size: 18px; margin-bottom: 15px;">近期热门</h3>
-        <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px;">
-          <div style="min-width: 140px; background: #fff; border-radius: 8px; padding: 15px;"><h4 style="font-size: 15px; margin-bottom: 5px; font-weight: bold;">避险工具</h4><p style="font-size: 11px; color: #999; margin-bottom: 10px;">华夏中证沪深港黄...</p><h2 style="font-size: 22px; color: #00a854; margin-bottom: 5px; font-weight: bold;">-19.01%</h2><p style="font-size: 11px; color: #999; margin-bottom: 10px;">近一年涨幅</p><span style="border: 1px solid #ff3b30; color: #ff3b30; font-size: 11px; padding: 2px 6px; border-radius: 4px;">稳健避险配置</span></div>
-          <div style="min-width: 140px; background: #fff; border-radius: 8px; padding: 15px;"><h4 style="font-size: 15px; margin-bottom: 5px; font-weight: bold;">稳健避险</h4><p style="font-size: 11px; color: #999; margin-bottom: 10px;">国泰中证沪深港黄...</p><h2 style="font-size: 22px; color: #00a854; margin-bottom: 5px; font-weight: bold;">-16.64%</h2><p style="font-size: 11px; color: #999; margin-bottom: 10px;">近一年涨幅</p><span style="border: 1px solid #ff3b30; color: #ff3b30; font-size: 11px; padding: 2px 6px; border-radius: 4px;">高回报低回撤</span></div>
-          <div style="min-width: 140px; background: #fff; border-radius: 8px; padding: 15px;"><h4 style="font-size: 15px; margin-bottom: 5px; font-weight: bold;">战略金属日超</h4><p style="font-size: 11px; color: #999; margin-bottom: 10px;">国泰中证有色金属...</p><h2 style="font-size: 22px; color: #00a854; margin-bottom: 5px; font-weight: bold;">-19.53%</h2><p style="font-size: 11px; color: #999; margin-bottom: 10px;">近一年涨幅</p><span style="border: 1px solid #ff3b30; color: #ff3b30; font-size: 11px; padding: 2px 6px; border-radius: 4px;">股市避险首选</span></div>
-        </div>
-      </div>
-      <div style="text-align: center; padding: 20px 0;"><span style="border: 1px solid #ccc; border-radius: 20px; padding: 8px 20px; font-size: 14px; color: #666;">🎧 联系客服</span></div>
     </div>
-    <div class="fund-bottom-nav">
-      <div class="fund-nav-item" onclick="goToPage('page3')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>首页</div>
-      <div class="fund-nav-item"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>自选</div>
-      <div class="fund-nav-item"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>选基</div>
-      <div class="fund-nav-item"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>投顾</div>
-      <div class="fund-nav-item active"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>我的</div>
-    </div>
-  </div>
-
-  <!-- ================= 页面 4：资产收益分析 ================= -->
-  <div id="page4" class="page">
-    <div class="nav-bar"><div class="back" onclick="goToPage('page5')">‹</div><div class="title">资产收益分析</div><div class="right-icon">...</div></div>
-    <div class="analysis-top"><div id="tab-profit" class="active" style="width:100%; cursor:default;">收益分析</div></div>
-    <div id="view-profit" style="display: block;">
-      <div class="progress-area">
-        <div class="progress-title">本月收益率超越了 <span style="color:#ff3b30" contenteditable="false" data-key="p_bar_percent">45.35%</span> 的用户</div>
-        <div class="progress-bar-bg"><div class="progress-bar-green"></div><div class="progress-bar-orange"></div><img src="https://images.unsplash.com/photo-1595959183082-7b570b7e08e2?q=80&w=200&auto=format&fit=crop" class="progress-avatar"></div>
-        <div class="progress-labels"><div class="green" contenteditable="false" data-key="p_bar_l">亏损基民 74.95%</div><div class="orange" contenteditable="false" data-key="p_bar_r">盈利基民 25.05%</div></div>
-      </div>
-      <div class="view-tabs">
-        <div id="tab-calendar" class="active" onclick="switchProfitView('view-calendar', this)">收益日历</div>
-        <div id="tab-monthly" onclick="switchProfitView('view-monthly', this)">收益月历</div>
-        <div id="tab-yearly" onclick="switchProfitView('view-yearly', this)">收益年历</div>
-      </div>
-      <div id="view-calendar">
-        <div class="cal-box">
-          <div class="cal-header">
-            <div class="month-select"><span class="active" onclick="changeMonth(-1)">◀</span><span contenteditable="false" data-key="cal_month_str">2026年11月</span><span class="active" onclick="changeMonth(1)">▶</span></div>
-            <div style="font-size:14px; font-weight:bold;">金额</div><div style="color: #666; font-size: 13px;">筛选 ▼</div>
-          </div>
-          <div class="cal-grid">
-            <div class="cal-day">日</div><div class="cal-day">一</div><div class="cal-day">二</div><div class="cal-day">三</div><div class="cal-day">四</div><div class="cal-day">五</div><div class="cal-day">六</div>
-            <div id="calendarDays" style="display: contents;"></div>
-          </div>
-        </div>
-      </div>
-      <div id="view-monthly" style="display: none;">
-        <div class="cal-header" style="padding: 15px; margin-bottom: 0; border-bottom: none;"><div class="month-select"><span class="active">◀</span><span contenteditable="false" data-key="monthly_year" style="color: #ff3b30; font-weight: bold;">2026年</span></div><div style="color: #666; font-size: 13px;">筛选 ▼</div></div>
-        <div class="monthly-grid" id="monthlyGrid"></div>
-      </div>
-      <div id="view-yearly" style="display: none;">
-        <div class="yearly-area" style="padding-bottom: 0;">
-          <div class="yearly-title" contenteditable="false" data-key="yearly_title">2024年-2026年</div>
-          <div class="yearly-grid">
-            <div class="yearly-card bg-grey"><h4 contenteditable="false" data-key="y_2024_title">2024</h4><p contenteditable="false" data-key="y_2024_val" style="color: #999;">0.00</p></div>
-            <div class="yearly-card bg-grey"><h4 contenteditable="false" data-key="y_2025_title">2025</h4><p contenteditable="false" data-key="y_2025_val" style="color: #999;">0.00</p></div>
-            <div class="yearly-card bg-red" id="yearCard2026"><h4 contenteditable="false" data-key="y_2026_title">2026</h4><p contenteditable="false" data-key="y_2026_val" style="color: #ff3b30;">4,752.31</p><div class="rate" contenteditable="false" data-key="y_2026_rate" style="color: #ff3b30;">1.42%</div></div>
-          </div>
-        </div>
-        <div style="background: #fff; padding: 15px; margin-top: 10px;">
-          <h3 style="font-size: 16px; margin-bottom: 15px;">收益明细</h3>
-          <div style="display: flex; gap: 10px; margin-bottom: 20px;"><span style="background:#ffeeee; color:#ff3b30; padding:6px 15px; border-radius:15px; font-size:14px;">基金</span><span style="background:#f5f5f5; color:#666; padding:6px 15px; border-radius:15px; font-size:14px;">组合</span><span style="background:#f5f5f5; color:#666; padding:6px 15px; border-radius:15px; font-size:14px;">黄金</span></div>
-          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 10px; font-size: 13px; color: #666;"><div>基金名称</div><div>收益 ▼</div></div>
-          <div style="text-align: center; padding: 40px 0;"><div style="width: 100px; height: 100px; background: #fdf6f6; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 10px; position: relative;"><div style="width: 40px; height: 40px; background: #ffcccb; transform: rotate(45deg);"></div><span style="position: absolute; top: 20px; right: 20px; font-size: 20px; color: #ff3b30; font-weight: bold;">Z</span><span style="position: absolute; top: 40px; right: 35px; font-size: 16px; color: #ff3b30; font-weight: bold;">Z</span></div><div style="color: #999; font-size: 14px;">暂无收益记录</div></div>
-        </div>
-      </div>
-      <div class="chart-box">
-        <div class="chart-header"><h3 contenteditable="false">2026年11月收益走势</h3><div class="toggle-switch" style="display: flex; background: #f5f5f5; border-radius: 15px; font-size: 12px; padding:2px;"><div style="padding: 5px 15px; background: #fff; border-radius: 13px; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">收益</div><div style="padding: 5px 15px; color: #666;">收益率</div></div></div>
-        <div class="chart-wrapper">
-          <div class="grid-line" style="top: 20%;"></div><div class="grid-line" style="top: 40%;"></div><div class="grid-line" style="top: 60%;"></div><div class="grid-line" style="top: 80%;"></div>
-          <div class="y-axis"><div contenteditable="false" data-key="p_y1">20000.00</div><div contenteditable="false" data-key="p_y2">10000.00</div><div contenteditable="false" data-key="p_y3">0.00</div><div contenteditable="false" data-key="p_y4">-10000.00</div><div contenteditable="false" data-key="p_y5">-20000.00</div></div>
-          <svg class="chart-svg" viewBox="-15 0 115 100" preserveAspectRatio="none">
-            <defs><linearGradient id="gRedBg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff3b30" stop-opacity="0.15"/><stop offset="100%" stop-color="#ff3b30" stop-opacity="0"/></linearGradient></defs>
-            <path d="M 0 80 L 15 60 L 25 50 L 40 25 L 55 45 L 70 40 L 85 75 L 100 85 L 100 100 L 0 100 Z" fill="url(#gRedBg)" />
-            <path d="M 0 80 L 15 60 L 25 50 L 40 25 L 55 45 L 70 40 L 85 75 L 100 85" fill="none" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-            <circle cx="40" cy="25" r="2" fill="#fff" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle cx="100" cy="85" r="2" fill="#00a854" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-          </svg>
-          <div class="chart-tag tag-red" style="top: 15%; left: 40%;" contenteditable="false" data-key="p_tag1">最高收益 19103.48元</div>
-          <div class="chart-tag tag-green" style="bottom: 15%; right: 5%;" contenteditable="false" data-key="p_tag2">最低收益 -4572.76元</div>
-          <div class="x-axis"><div contenteditable="false" data-key="p_x1">2026-10-31</div><div contenteditable="false" data-key="p_x2">2026-11-24</div></div>
-        </div>
+    <div class="me-hold">
+      <div class="h" onclick="go('page6')">
+        <div class="fic"><svg viewBox="0 0 24 24"><path d="M4 18V8M9 18V5M14 18v-6M19 18V9"/></svg></div>
+        <div class="t"><b data-key="p5_fund_name">安达精选指数基金</b><p data-key="p5_fund_code">代码 008888 · 持仓 339,477.52</p></div>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
       </div>
     </div>
   </div>
+  <div class="tabbar">
+    <div class="tab" onclick="go('page3')"><svg viewBox="0 0 24 24"><path d="M4 18V8M9 18V5M14 18v-6M19 18V9"/></svg><span>基金</span></div>
+    <div class="tab on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg><span>我的</span></div>
+  </div>
+  <button class="edit-fab" data-page="page5">✏️ 编辑数据</button>
+</section>
 
-  <!-- ================= 页面 6：组合持有详情 ================= -->
-  <div id="page6" class="page">
-    <div class="p6-nav"><div class="back" onclick="goToPage('page5')">‹</div><div class="title">组合持有详情</div><div style="width: 40px; text-align: right; font-size: 20px;">...</div></div>
-    <div class="p6-header">
-      <h2 contenteditable="false">安达精选指数基金 <span>详情 ></span></h2>
-      <div class="p6-assets"><p>总资产(元)</p><h1 contenteditable="false" data-key="p6_total">339,477.52</h1></div>
-      <div class="p6-stats">
-        <div class="col"><p>日收益(11-27)</p><div class="val" style="color: #ff3b30;" contenteditable="false" data-key="p6_day">+15406.33</div></div>
-        <div class="col"><p>累计收益(元)</p><div class="val" style="color: #ff3b30;" contenteditable="false" data-key="p6_profit">4,752.31</div></div>
-        <div class="col"><p>累计收益率</p><div class="val" style="color: #ff3b30;" contenteditable="false" data-key="p6_rate">1.42%</div></div>
-      </div>
-      <div class="p6-icons">
-        <div class="p6-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>交易记录</div>
-        <div class="p6-icon" onclick="goToPage('page4')"><svg viewBox="0 0 24 24"><path d="M12 20v-6M6 20V10M18 20V4"></path></svg>收益明细</div>
-        <div class="p6-icon"><svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>定投计划</div>
-        <div class="p6-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>调仓记录</div>
+<!-- ============ Page 6 组合持有详情 ============ -->
+<section class="page" id="page6">
+  <div class="page-inner">
+    <div class="nav"><div class="back" onclick="go('page5')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><div class="title">组合持有详情</div></div>
+    <div class="p6-top">
+      <div class="lbl">总资产（元）</div>
+      <div class="big" data-key="p6_total">339,477.52</div>
+      <div class="metrics">
+        <div><b data-key="p6_day">+1,286.42</b><span>日收益</span></div>
+        <div><b data-key="p6_total_profit">+7,028.34</b><span>累计收益</span></div>
+        <div><b data-key="p6_rate">+2.07%</b><span>累计收益率</span></div>
       </div>
     </div>
-    <div class="p6-banner" contenteditable="false" data-key="p6_banner"><span style="background:#ff3b30; color:#fff; padding:2px 6px; border-radius:4px; font-size:12px;">福利</span> 欢迎参加购基送福利活动，最高可得 328 元 ></div>
-    <div class="p6-header" style="padding: 15px; margin-bottom: 10px;">
-      <h2 style="font-size: 18px; margin-bottom: 15px;">最新方案 <span style="color: #ff3b30; font-size: 12px; background: #ffeeee; padding: 2px 6px; border-radius: 4px;">最新方案已更新</span></h2>
-      <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; font-size: 14px; color: #666; margin-bottom: 20px;" contenteditable="false" data-key="p6_plan_date">方案更新于：2026-06-15</div>
+    <div class="p6-icons">
+      <div class="ic" onclick="go('page4')"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg><span>收益明细</span></div>
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg><span>交易记录</span></div>
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg><span>买入</span></div>
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><span>卖出</span></div>
     </div>
-    <div class="p6-chart-box">
-      <h3>累计收益</h3>
-      <div style="display: flex; gap: 10px; font-size: 13px; margin-bottom: 15px;"><span>2026-11-27</span><span style="color: #666;"><span style="color:#ff3b30;">●</span> 累计收益 <span style="color:#ff3b30;" contenteditable="false" data-key="p6_chart_val">4,752.31</span></span></div>
-      <div class="p6-chart-wrapper">
-        <div class="p6-y-axis"><div contenteditable="false" data-key="p6_y1">5000.00</div><div contenteditable="false" data-key="p6_y2">4000.00</div><div contenteditable="false" data-key="p6_y3">3000.00</div><div contenteditable="false" data-key="p6_y4">2000.00</div><div contenteditable="false" data-key="p6_y5">1000.00</div></div>
-        <svg class="p6-chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <defs><linearGradient id="p6RedBg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff3b30" stop-opacity="0.15"/><stop offset="100%" stop-color="#ff3b30" stop-opacity="0"/></linearGradient></defs>
-          <path d="M 0 60 L 20 40 L 30 65 L 40 50 L 50 30 L 60 40 L 70 70 L 80 90 L 90 75 L 100 50 L 100 100 L 0 100 Z" fill="url(#p6RedBg)" />
-          <path d="M 0 60 L 20 40 L 30 65 L 40 50 L 50 30 L 60 40 L 70 70 L 80 90 L 90 75 L 100 50" fill="none" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+    <div class="p6-card">
+      <h4>累计收益走势</h4>
+      <div class="sub-tabs" style="padding:0 0 8px">
+        <div class="st on" data-range="1m">近1月</div>
+        <div class="st" data-range="3m">近3月</div>
+        <div class="st" data-range="1y">近1年</div>
+      </div>
+      <svg class="chart-svg" id="p6Chart" viewBox="0 0 340 180" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="p6-card">
+      <h4>资产配置</h4>
+      <div class="ring-wrap">
+        <svg width="110" height="110" viewBox="0 0 42 42" id="ringSvg">
+          <circle cx="21" cy="21" r="15.915" fill="none" stroke="#f2f2f2" stroke-width="6"/>
+          <circle cx="21" cy="21" r="15.915" fill="none" stroke="#ff3b30" stroke-width="6" stroke-dasharray="68.64 31.36" stroke-dashoffset="0" transform="rotate(-90 21 21)"/>
+          <circle cx="21" cy="21" r="15.915" fill="none" stroke="#00a854" stroke-width="6" stroke-dasharray="29.04 70.96" stroke-dashoffset="-68.64" transform="rotate(-90 21 21)"/>
+          <circle cx="21" cy="21" r="15.915" fill="none" stroke="#c9a227" stroke-width="6" stroke-dasharray="2.32 97.68" stroke-dashoffset="-97.68" transform="rotate(-90 21 21)"/>
         </svg>
-        <div class="p6-x-axis"><div contenteditable="false">2026-10-27</div><div contenteditable="false">2026-11-27</div></div>
-      </div>
-      <div class="p6-time-tabs"><div class="active" contenteditable="false" data-key="p6_tab1">近一月</div><div contenteditable="false" data-key="p6_tab2">近三月</div><div contenteditable="false" data-key="p6_tab3">近六月</div><div contenteditable="false" data-key="p6_tab4">近一年</div><div contenteditable="false" data-key="p6_tab5">近三年</div></div>
-    </div>
-    <div class="p6-donut-box">
-      <h3>资产配置 <span>基金备选库 ></span></h3>
-      <div class="p6-donut">
-        <div class="p6-donut-circle"><div class="p6-donut-inner">组合持仓</div></div>
-        <div class="p6-donut-legend">
-          <div class="p6-legend-item"><div class="p6-dot" style="background:#ffb600;"></div>股票型 <span contenteditable="false" data-key="p6_p1">68.64%</span></div>
-          <div class="p6-legend-item"><div class="p6-dot" style="background:#ff3b30;"></div>债券型 <span contenteditable="false" data-key="p6_p2">29.04%</span></div>
-          <div class="p6-legend-item"><div class="p6-dot" style="background:#ff4081;"></div>货币型 <span contenteditable="false" data-key="p6_p3">2.32%</span></div>
+        <div class="ring-legend">
+          <div class="lg"><span class="dot" style="background:#ff3b30"></span><span>股票型</span><span class="pct" data-key="p6_stock_pct">68.64%</span></div>
+          <div class="lg"><span class="dot" style="background:#00a854"></span><span>债券型</span><span class="pct" data-key="p6_bond_pct">29.04%</span></div>
+          <div class="lg"><span class="dot" style="background:#c9a227"></span><span>货币型</span><span class="pct" data-key="p6_money_pct">2.32%</span></div>
         </div>
       </div>
     </div>
-    <div class="p6-fund-list">
-      <h3 contenteditable="false">持仓基金</h3>
-      <div class="p6-fund-header"><div contenteditable="false">基金名称</div><div contenteditable="false">持有金额 ⇅</div><div contenteditable="false">持有收益率 ⇅</div></div>
-      <div id="fundList"></div>
+    <div class="p6-card">
+      <h4>持仓基金</h4>
+      <div class="fund-list" id="fundList"></div>
     </div>
-    <div class="p6-bottom-bar"><div>卖出</div><div>定投</div><div>买入</div></div>
   </div>
+  <button class="edit-fab" data-page="page6">✏️ 编辑数据</button>
+</section>
 
-  <script>
-    // ========== 统一数据源 ==========
-    // 3-8月保留原值，9/10/11月重新设定，使累计收益 ≈ 4752.31
-    const monthlyData = {
-      1:  { value: 0.00, rate: '0.00%' },
-      2:  { value: 0.00, rate: '0.00%' },
-      3:  { value: -394.83, rate: '-0.10%' },
-      4:  { value: 5340.53, rate: '1.35%' },
-      5:  { value: -7720.60, rate: '-1.92%' },
-      6:  { value: 6010.42, rate: '1.52%' },
-      7:  { value: -51862.89, rate: '-12.78%' },
-      8:  { value: 12041.28, rate: '3.31%' },
-      9:  { value: -3200.00, rate: '-0.85%' },   // 绿色负收益
-      10: { value: 18600.00, rate: '4.95%' },    // 大幅正收益
-      11: { value: 13738.40, rate: '3.65%' },    // 正收益
-      12: { value: 0.00, rate: '0.00%' }
-    };
+</div>
 
-    // 各月总资产基准（用于计算收益率 = 月收益 / 总资产）
-    const baseAsset = 334017.24; // 用于计算占比
+<script>
+/* ================= 全局状态与工具 ================= */
+const LS_KEY = 'weibo_fund_data_v1';
+const LOCK_PREFIX = 'weibo_fund_lock_';
+let store = {};
+try{ store = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); }catch(e){ store = {}; }
 
-    // 累计收益 = 各月收益之和
-    const totalProfit = Object.values(monthlyData).reduce((s, v) => s + v.value, 0);
+function saveStore(){ localStorage.setItem(LS_KEY, JSON.stringify(store)); }
 
-    // 累计收益率（相对总资产）
-    const totalRate = (totalProfit / baseAsset * 100).toFixed(2) + '%';
+/* 导航 */
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el){ el.classList.add('active'); el.scrollTop = 0; }
+  syncEditButton();
+}
 
-    // 日收益：按工作日平均分配（排除周末与法定节假日）
-    const holidays = [
-      '2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-04-04','2026-04-05','2026-04-06',
-      '2026-05-01','2026-05-02','2026-05-03','2026-06-19','2026-09-25','2026-10-01','2026-10-02',
-      '2026-10-03','2026-10-04','2026-10-05','2026-10-06','2026-10-07'
-    ];
+/* ================= 编辑与锁定 ================= */
+function isLocked(pageId){ return localStorage.getItem(LOCK_PREFIX+pageId) === '1'; }
 
-    function isWeekendOrHoliday(year, month, day) {
-      const d = new Date(year, month - 1, day);
-      const dow = d.getDay();
-      if (dow === 0 || dow === 6) return true;
-      const str = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-      return holidays.includes(str);
+function syncEditButton(){
+  document.querySelectorAll('.edit-fab').forEach(btn=>{
+    const pageId = btn.dataset.page;
+    if(isLocked(pageId)){ btn.classList.add('hidden'); }
+    else{ btn.classList.remove('hidden'); }
+  });
+}
+
+function initEditable(pageId){
+  const page = document.getElementById(pageId);
+  if(!page) return;
+  const locked = isLocked(pageId);
+  page.querySelectorAll('[data-key]').forEach(el=>{
+    if(locked){
+      el.setAttribute('contenteditable','false');
+    }else{
+      el.setAttribute('contenteditable','false'); // 未编辑时只读，点击按钮后开启
     }
+  });
+}
 
-    // 生成某月每日收益（总和 = 该月收益，随机分配红绿位置，两位小数）
-    function generateDailyProfits(year, month) {
-      const daysInMonth = new Date(year, month, 0).getDate();
-      const total = monthlyData[month]?.value ?? 0;
-      // 先找出所有工作日
-      const workDays = [];
-      for (let d = 1; d <= daysInMonth; d++) {
-        if (!isWeekendOrHoliday(year, month, d)) workDays.push(d);
-      }
-      const n = workDays.length;
-      if (n === 0) return {};
-
-      // 给每个工作日分配一个权重（随机），再按权重分配总额
-      let weights = workDays.map(() => Math.random() + 0.2); // 0.2~1.2
-      const wSum = weights.reduce((a,b)=>a+b, 0);
-      let profits = weights.map(w => total * w / wSum);
-
-      // 修正误差：调整最后一个工作日使总和精确等于 total
-      const currentSum = profits.reduce((a,b)=>a+b, 0);
-      profits[profits.length-1] += total - currentSum;
-
-      // 保留两位小数，并重新修正（四舍五入可能造成误差）
-      profits = profits.map(p => Math.round(p * 100) / 100);
-      const roundedSum = profits.reduce((a,b)=>a+b, 0);
-      profits[profits.length-1] = Math.round((profits[profits.length-1] + (total - roundedSum)) * 100) / 100;
-
-      const map = {};
-      workDays.forEach((d, i) => { map[d] = profits[i]; });
-      // 非工作日为0
-      for (let d = 1; d <= daysInMonth; d++) {
-        if (!workDays.includes(d)) map[d] = 0;
-      }
-      return map;
-    }
-
-    // 缓存每日收益，避免重复随机
-    const dailyCache = {};
-    function getDailyProfits(year, month) {
-      const key = `${year}-${month}`;
-      if (!dailyCache[key]) dailyCache[key] = generateDailyProfits(year, month);
-      return dailyCache[key];
-    }
-
-    // ========== 渲染函数 ==========
-    function formatMoney(n) {
-      return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    // 渲染日历
-    function renderCalendar() {
-      const year = 2026, month = currentMonth;
-      const monthKey = `${year}-${String(month).padStart(2,'0')}`;
-      document.querySelector('[data-key="cal_month_str"]').innerText = `${year}年${month}月`;
-
-      const daysInMonth = new Date(year, month, 0).getDate();
-      const firstDay = new Date(year, month-1, 1).getDay(); // 0=周日
-      const offset = firstDay;
-
-      const dailyMap = getDailyProfits(year, month);
-      let html = '';
-      for (let i = 0; i < offset; i++) html += `<div class="cal-item empty"></div>`;
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const val = dailyMap[d] ?? 0;
-        let cls = 'zero', txt = '0.00';
-        if (val > 0) { cls = 'profit'; txt = '+' + formatMoney(val); }
-        else if (val < 0) { cls = 'loss'; txt = formatMoney(val); }
-        // 高亮24日（当前）
-        if (month === 11 && d === 24) cls = 'active';
-        html += `<div class="cal-item ${cls}"><div class="d">${d}</div><div class="v">${txt}</div></div>`;
-      }
-      document.getElementById('calendarDays').innerHTML = html;
-    }
-
-    // 渲染月历
-    function renderMonthlyGrid() {
-      const grid = document.getElementById('monthlyGrid');
-      let html = '';
-      for (let m = 1; m <= 12; m++) {
-        const info = monthlyData[m];
-        let bg = 'bg-grey', color = '#999';
-        if (info.value > 0) { bg = 'bg-red'; color = '#ff3b30'; }
-        else if (info.value < 0) { bg = 'bg-green'; color = '#00a854'; }
-        html += `<div class="m-card ${bg}">
-          <h4>${m}月</h4>
-          <p style="color:${color}">${formatMoney(info.value)}</p>
-          <div class="rate" style="color:${color}">${info.rate}</div>
-        </div>`;
-      }
-      grid.innerHTML = html;
-    }
-
-    // 更新年历、累计收益等所有联动数据
-    function updateAllDerived() {
-      // 年历
-      const yEl = document.querySelector('[data-key="y_2026_val"]');
-      const yRateEl = document.querySelector('[data-key="y_2026_rate"]');
-      if (yEl) { yEl.innerText = formatMoney(totalProfit); yEl.style.color = totalProfit > 0 ? '#ff3b30' : '#00a854'; }
-      if (yRateEl) { yRateEl.innerText = totalRate; yRateEl.style.color = totalProfit > 0 ? '#ff3b30' : '#00a854'; }
-
-      // 我的页面累计收益
-      const mTotal = document.querySelector('[data-key="m_total"]');
-      if (mTotal) { mTotal.innerText = formatMoney(totalProfit); mTotal.style.color = totalProfit > 0 ? '#ff3b30' : '#00a854'; }
-
-      // 基金首页最新收益（用11月收益代替）
-      const latestEl = document.querySelector('[data-key="latestProfit"]');
-      if (latestEl) { latestEl.innerText = formatMoney(monthlyData[11].value); latestEl.style.color = monthlyData[11].value > 0 ? '#ff3b30' : '#00a854'; }
-
-      // 基金首页总资产（baseAsset + totalProfit）
-      const totalAssetEl = document.querySelector('[data-key="totalAsset"]');
-      if (totalAssetEl) totalAssetEl.innerText = formatMoney(baseAsset + totalProfit);
-
-      // 我的页面总资产
-      const mAssetEl = document.querySelector('[data-key="m_asset"]');
-      if (mAssetEl) mAssetEl.innerText = formatMoney(baseAsset + totalProfit);
-
-      // 组合详情累计收益
-      const p6Profit = document.querySelector('[data-key="p6_profit"]');
-      if (p6Profit) p6Profit.innerText = formatMoney(totalProfit);
-      const p6Rate = document.querySelector('[data-key="p6_rate"]');
-      if (p6Rate) p6Rate.innerText = totalRate;
-
-      // 组合详情图表中的累计收益
-      const p6ChartVal = document.querySelector('[data-key="p6_chart_val"]');
-      if (p6ChartVal) p6ChartVal.innerText = formatMoney(totalProfit);
-
-      // 我的页面参考盈亏
-      const refEl = document.querySelector('[data-key="m_ref"]');
-      if (refEl) {
-        const pct = (monthlyData[11].value / baseAsset * 100).toFixed(2);
-        refEl.innerText = `${pct}% ${formatMoney(monthlyData[11].value)} ∧`;
-        refEl.style.color = monthlyData[11].value > 0 ? '#ff3b30' : '#00a854';
-      }
-
-      // 组合详情页日收益（取11月24日，若为0则随机取一个工作日）
-      const dayVal = getDailyProfits(2026, 11)[24] ?? 0;
-      const p6Day = document.querySelector('[data-key="p6_day"]');
-      if (p6Day) { p6Day.innerText = (dayVal >= 0 ? '+' : '') + formatMoney(dayVal); p6Day.style.color = dayVal >= 0 ? '#ff3b30' : '#00a854'; }
-
-      // “我的”页面的安达精选累计收益
-      const adaVal3 = document.querySelector('[data-key="ada_val3"]');
-      if (adaVal3) adaVal3.innerText = formatMoney(totalProfit);
-      const adaVal4 = document.querySelector('[data-key="ada_val4"]');
-      if (adaVal4) { adaVal4.innerText = totalRate; adaVal4.style.color = totalProfit > 0 ? '#ff3b30' : '#00a854'; }
-
-      // 安达精选金额
-      const adaVal1 = document.querySelector('[data-key="ada_val1"]');
-      if (adaVal1) adaVal1.innerText = formatMoney(baseAsset + totalProfit);
-    }
-
-    // 渲染持仓基金列表（收益率按 持有金额/总资产 占比核算）
-    function renderFundList() {
-      const funds = [
-        { name: '国金惠诚A', code: '010249', amount: 77950.23, rate: -5.05 },
-        { name: '光大保德信国证机器人产业指数发起式C', code: '025318', amount: 62059.54, rate: -23.11 },
-        { name: '天弘中证光伏C', code: '011103', amount: 56647.58, rate: -38.13 },
-        { name: '国金中证A500指数增强A', code: '022485', amount: 43783.80, rate: -20.90 },
-        { name: '华安沪深300ETF联接C', code: '008777', amount: 36202.71, rate: -16.04 },
-        { name: '国金中证1000指数增强A', code: '017846', amount: 34304.36, rate: -31.33 },
-        { name: '富国信用债债券C', code: '000192', amount: 20696.42, rate: 0.43 },
-        { name: '华夏现金增利货币A/E', code: '003003', amount: 7891.73, rate: 0.44 }
-      ];
-      const totalAmount = funds.reduce((s, f) => s + f.amount, 0);
-      // 重新计算收益率占比（基于持有金额 / 总资产）
-      const listEl = document.getElementById('fundList');
-      let html = '';
-      funds.forEach(f => {
-        const ratio = (f.amount / baseAsset * 100).toFixed(2);
-        html += `<div class="p6-fund-item" onclick="goToPage('page4')">
-          <div class="left"><h4>${f.name}</h4><p>${f.code}</p></div>
-          <div class="mid"><h4 style="color:#ff3b30;">${formatMoney(f.amount)}元</h4></div>
-          <div class="right" style="color:${f.rate >= 0 ? '#ff3b30' : '#00a854'};">${ratio}% ⌄</div>
-        </div>`;
+document.querySelectorAll('.edit-fab').forEach(btn=>{
+  btn.addEventListener('click', function(){
+    const pageId = btn.dataset.page;
+    const page = document.getElementById(pageId);
+    if(!page) return;
+    if(isLocked(pageId)) return;
+    const editing = btn.dataset.editing === '1';
+    if(!editing){
+      // 进入编辑
+      btn.dataset.editing = '1';
+      btn.classList.add('save');
+      btn.innerHTML = '💾 保存并锁定';
+      page.querySelectorAll('[data-key]').forEach(el=>{
+        el.setAttribute('contenteditable','true');
       });
-      listEl.innerHTML = html;
+    }else{
+      // 保存
+      page.querySelectorAll('[data-key]').forEach(el=>{
+        const key = el.dataset.key;
+        store[key] = el.innerText.trim();
+        el.setAttribute('contenteditable','false');
+      });
+      saveStore();
+      localStorage.setItem(LOCK_PREFIX+pageId,'1');
+      btn.dataset.editing = '0';
+      btn.classList.remove('save');
+      btn.classList.add('hidden');
+      btn.innerHTML = '✏️ 编辑数据';
+      applyStoredData();
+      syncEditButton();
     }
+  });
+});
 
-    // ========== 页面切换 & 初始化 ==========
-    let currentMonth = 11;
-
-    function switchProfitView(viewId, btn) {
-      document.getElementById('view-calendar').style.display = 'none';
-      document.getElementById('view-monthly').style.display = 'none';
-      document.getElementById('view-yearly').style.display = 'none';
-      document.getElementById(viewId).style.display = 'block';
-      document.querySelectorAll('.view-tabs div').forEach(d => d.classList.remove('active'));
-      btn.classList.add('active');
-      if (viewId === 'view-monthly') renderMonthlyGrid();
+/* 应用已存储数据到所有 data-key 元素 */
+function applyStoredData(){
+  document.querySelectorAll('[data-key]').forEach(el=>{
+    const key = el.dataset.key;
+    if(store[key] !== undefined && store[key] !== ''){
+      el.innerText = store[key];
     }
+  });
+}
 
-    function changeMonth(step) {
-      const next = currentMonth + step;
-      if (next >= 1 && next <= 12) {
-        currentMonth = next;
-        renderCalendar();
-      }
+/* ================= 数据模型与核算 ================= */
+/* 已固定历史月份 3-8 月总额（尽量与真实感匹配） */
+const MONTH_TOTAL_HISTORY = {
+  3: 2850.32,
+  4: 1920.45,
+  5: 3260.18,
+  6: -820.66,
+  7: 2150.72,
+  8: 3980.25
+};
+const MONTH_TOTAL = {
+  1: 0, 2: 0,
+  3: 2850.32, 4: 1920.45, 5: 3260.18, 6: -820.66, 7: 2150.72, 8: 3980.25,
+  9: -6500.00, 10: 4500.00, 11: 35750.00, 12: 0
+};
+
+function isWeekend(y,m,d){ const w = new Date(y,m-1,d).getDay(); return w===0||w===6; }
+function isHoliday(m,d){
+  if(m===1 && d>=1 && d<=3) return true;
+  if(m===5 && d>=1 && d<=5) return true;
+  if(m===10 && d>=1 && d<=7) return true;
+  return false;
+}
+function isGrayDay(y,m,d){
+  if(m===1||m===2) return true;            // 1、2 月全灰
+  if(isWeekend(y,m,d)) return true;
+  if(isHoliday(m,d)) return true;
+  return false;
+}
+
+/* 生成每日收益，确保月加总精确等于目标 */
+function generateMonth(y,m,total){
+  const days = new Date(y,m,0).getDate();
+  const arr = new Array(days+1).fill(0);
+  const active = [];
+  for(let d=1; d<=days; d++){
+    if(!isGrayDay(y,m,d)) active.push(d);
+  }
+  if(active.length===0) return arr;
+  // 随机权重
+  let weights = active.map(()=> 0.5 + Math.random());
+  let sumW = weights.reduce((a,b)=>a+b,0);
+  let vals = weights.map(w=> total * w / sumW);
+  // 给正数月份保证一多半红色，负数月份全绿感
+  if(total > 0){
+    // 打乱，确保红多绿少
+    let posCount = Math.ceil(active.length * 0.65);
+    vals = vals.map((v,i)=> i < posCount ? Math.abs(v) : -Math.abs(v)*0.6);
+    // 重新归一化
+    let sum = vals.reduce((a,b)=>a+b,0);
+    vals = vals.map(v=> v * total / sum);
+  }else if(total < 0){
+    vals = vals.map(v=> -Math.abs(v));
+    let sum = vals.reduce((a,b)=>a+b,0);
+    vals = vals.map(v=> v * total / sum);
+  }
+  // 修正精度：先四舍五入到分，再调整最后一笔使总和精确
+  let rounded = vals.map(v=> Math.round(v*100)/100);
+  let sumR = rounded.reduce((a,b)=>a+b,0);
+  let diff = Math.round((total - sumR)*100)/100;
+  if(rounded.length){
+    rounded[rounded.length-1] = Math.round((rounded[rounded.length-1] + diff)*100)/100;
+  }
+  active.forEach((d,i)=>{ arr[d] = rounded[i]; });
+  return arr;
+}
+
+/* 全年每日数据缓存 */
+let yearData = null;
+function buildYearData(){
+  if(yearData) return yearData;
+  const y = 2024;
+  const data = {};
+  for(let m=1;m<=12;m++){
+    data[m] = generateMonth(y,m,MONTH_TOTAL[m]);
+  }
+  yearData = data;
+  return data;
+}
+
+/* 计算全年累计 */
+function calcYearTotal(){
+  const data = buildYearData();
+  let sum = 0;
+  for(let m=1;m<=12;m++){
+    sum += data[m].reduce((a,b)=>a+b,0);
+  }
+  return Math.round(sum*100)/100;
+}
+
+/* ================= 日历渲染 ================= */
+function renderCalendar(){
+  const box = document.getElementById('p4-calendar');
+  if(!box) return;
+  const data = buildYearData();
+  const y = 2024;
+  let html = '';
+  for(let m=1;m<=12;m++){
+    html += '<div class="month-block"><div class="m">'+m+'月<span>累计</span></div><div class="val '+(MONTH_TOTAL[m]>=0?'red':'green')+'">'+(MONTH_TOTAL[m]>=0?'+':'')+MONTH_TOTAL[m].toFixed(2)+'</div></div>';
+    html += '<div class="cal-grid">';
+    ['日','一','二','三','四','五','六'].forEach(w=>{ html += '<div class="cal-head">'+w+'</div>'; });
+    const firstDay = new Date(y,m-1,1).getDay();
+    for(let i=0;i<firstDay;i++){ html += '<div class="cal-day empty"></div>'; }
+    const days = new Date(y,m,0).getDate();
+    for(let d=1;d<=days;d++){
+      const gray = isGrayDay(y,m,d);
+      let v = data[m][d] || 0;
+      let cls = 'cal-day'+(gray?' off':'');
+      let vcls = v>0?'r':(v<0?'g':'');
+      let showVal = gray ? '0.00' : (v>0?'+':'') + v.toFixed(2);
+      html += '<div class="'+cls+'"><span class="d">'+d+'</span><span class="v '+vcls+'">'+showVal+'</span></div>';
     }
+    html += '</div>';
+  }
+  box.innerHTML = html;
+}
 
-    function goToPage(pageId) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(pageId).classList.add('active');
-      window.scrollTo(0, 0);
-      if (pageId === 'page4') { renderCalendar(); renderMonthlyGrid(); updateAllDerived(); }
-      if (pageId === 'page6') { renderFundList(); updateAllDerived(); }
-    }
+/* 月历 */
+function renderMonthView(){
+  const box = document.getElementById('p4-month');
+  if(!box) return;
+  let html = '';
+  for(let m=1;m<=12;m++){
+    const total = MONTH_TOTAL[m];
+    html += '<div class="month-block"><div class="m">'+m+'月</div><div class="val '+(total>=0?'red':'green')+'">'+(total>=0?'+':'')+total.toFixed(2)+'</div></div>';
+  }
+  box.innerHTML = html;
+}
 
-    // 初始化
-    window.onload = function() {
-      renderCalendar();
-      renderMonthlyGrid();
-      renderFundList();
-      updateAllDerived();
-    };
-  </script>
+/* 年历折线图 */
+function renderYearChart(){
+  const svg = document.getElementById('yearChart');
+  if(!svg) return;
+  const data = buildYearData();
+  let points = [];
+  let cum = 0;
+  for(let m=1;m<=12;m++){
+    cum += data[m].reduce((a,b)=>a+b,0);
+    points.push({m, v: Math.round(cum*100)/100});
+  }
+  const pad = {l:38,r:12,t:16,b:22};
+  const w = 340, h = 200;
+  const innerW = w-pad.l-pad.r, innerH = h-pad.t-pad.b;
+  const vals = points.map(p=>p.v);
+  const minV = Math.min(...vals, 0), maxV = Math.max(...vals, 1);
+  const range = maxV - minV || 1;
+  const x = i => pad.l + innerW * i/(points.length-1);
+  const y = v => pad.t + innerH * (1 - (v - minV)/range);
+  let pathD = '';
+  points.forEach((p,i)=>{
+    pathD += (i===0?'M':'L') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1) + ' ';
+  });
+  let grid = '';
+  for(let i=0;i<=4;i++){
+    const gv = minV + range*i/4;
+    const gy = y(gv);
+    grid += '<line x1="'+pad.l+'" y1="'+gy.toFixed(1)+'" x2="'+(w-pad.r)+'" y2="'+gy.toFixed(1)+'" stroke="#f0f0f0" stroke-width="1"/>';
+    grid += '<text class="yaxis" x="'+(pad.l-6)+'" y="'+(gy+3).toFixed(1)+'" text-anchor="end">'+gv.toFixed(0)+'</text>';
+  }
+  let xlabels = '';
+  points.forEach((p,i)=>{
+    xlabels += '<text class="xaxis" x="'+x(i).toFixed(1)+'" y="'+(h-6)+'" text-anchor="middle">'+p.m+'月</text>';
+  });
+  svg.innerHTML = grid + '<path d="'+pathD+'" fill="none" stroke="#ff3b30" stroke-width="2" stroke-linejoin="round"/>' + xlabels;
+}
+
+/* 热门卡片 */
+function renderHot(){
+  const box = document.getElementById('hotScroll');
+  if(!box) return;
+  const items = [
+    {n:'安达精选指数', c:'008888', r:'+12.36%', rcls:'red'},
+    {n:'稳健债券A', c:'006666', r:'+4.12%', rcls:'red'},
+    {n:'医药主题混合', c:'001111', r:'-2.35%', rcls:'green'},
+    {n:'科技先锋股票', c:'009999', r:'+8.76%', rcls:'red'}
+  ];
+  box.innerHTML = items.map(it=>'<div class="hot-card"><div class="nm">'+it.n+'</div><div class="rt '+it.rcls+'">'+it.r+'</div><div class="cd">代码 '+it.c+'</div></div>').join('');
+}
+
+/* Page4 视图切换 */
+document.querySelectorAll('#page4 .sub-tabs .st').forEach(st=>{
+  st.addEventListener('click', function(){
+    document.querySelectorAll('#page4 .sub-tabs .st').forEach(s=>s.classList.remove('on'));
+    st.classList.add('on');
+    const view = st.dataset.view;
+    document.getElementById('p4-calendar').classList.toggle('hidden', view!=='day');
+    document.getElementById('p4-month').classList.toggle('hidden', view!=='month');
+    document.getElementById('p4-year').classList.toggle('hidden', view!=='year');
+    if(view==='year') renderYearChart();
+  });
+});
+
+/* ================= Page6 相关 ================= */
+function renderFundList(){
+  const box = document.getElementById('fundList');
+  if(!box) return;
+  const funds = [
+    {name:'安达精选指数基金', code:'008888', amount:'232,957.52', pct:'68.64%', pctCls:'red'},
+    {name:'安达稳健债券A', code:'006666', amount:'98,519.30', pct:'29.04%', pctCls:'red'},
+    {name:'安达货币宝', code:'000001', amount:'8,000.70', pct:'2.32%', pctCls:'red'}
+  ];
+  box.innerHTML = funds.map((f,i)=>'<div class="fr"><div class="info"><b data-key="p6_fund_name_'+i+'">'+f.name+'</b><span data-key="p6_fund_code_'+i+'">代码 '+f.code+'</span></div><div class="amt"><b data-key="p6_fund_amt_'+i+'">'+f.amount+'</b><span class="'+f.pctCls+'" data-key="p6_fund_pct_'+i+'">'+f.pct+'</span></div></div>').join('');
+}
+
+/* Page6 折线图 */
+function renderP6Chart(range){
+  const svg = document.getElementById('p6Chart');
+  if(!svg) return;
+  const n = range==='1m'?30:(range==='3m'?90:365);
+  let pts = [];
+  let base = 7028.34;
+  for(let i=0;i<=n;i++){
+    const t = i/n;
+    let v = base * (0.6 + 0.4*t) + Math.sin(i*0.35)*180 + (Math.random()-0.5)*60;
+    pts.push(v);
+  }
+  const pad = {l:38,r:10,t:12,b:18};
+  const w = 340, h = 180;
+  const innerW = w-pad.l-pad.r, innerH = h-pad.t-pad.b;
+  const minV = Math.min(...pts), maxV = Math.max(...pts);
+  const rangeV = maxV-minV || 1;
+  const x = i => pad.l + innerW*i/(pts.length-1);
+  const y = v => pad.t + innerH*(1-(v-minV)/rangeV);
+  let d = '';
+  pts.forEach((v,i)=>{ d += (i===0?'M':'L')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' '; });
+  let grid = '';
+  for(let i=0;i<=3;i++){
+    const gv = minV + rangeV*i/3;
+    const gy = y(gv);
+    grid += '<line x1="'+pad.l+'" y1="'+gy+'" x2="'+(w-pad.r)+'" y2="'+gy+'" stroke="#f0f0f0"/>';
+    grid += '<text class="yaxis" x="'+(pad.l-5)+'" y="'+(gy+3)+'" text-anchor="end">'+gv.toFixed(0)+'</text>';
+  }
+  svg.innerHTML = grid + '<path d="'+d+'" fill="none" stroke="#ff3b30" stroke-width="2"/>';
+}
+
+document.querySelectorAll('#page6 .sub-tabs .st').forEach(st=>{
+  st.addEventListener('click', function(){
+    document.querySelectorAll('#page6 .sub-tabs .st').forEach(s=>s.classList.remove('on'));
+    st.classList.add('on');
+    renderP6Chart(st.dataset.range);
+  });
+});
+
+/* ================= 初始化 ================= */
+function init(){
+  applyStoredData();
+  renderCalendar();
+  renderMonthView();
+  renderHot();
+  renderYearChart();
+  renderFundList();
+  renderP6Chart('1m');
+  document.querySelectorAll('.page').forEach(p=>initEditable(p.id));
+  syncEditButton();
+  // 将全年累计显示与核算对齐（覆盖默认文案）
+  const yt = calcYearTotal();
+  const ytEl = document.querySelector('[data-key="p4_year_total"]');
+  if(ytEl && !store['p4_year_total']) ytEl.innerText = (yt>=0?'+':'')+yt.toFixed(2);
+  const yrateEl = document.querySelector('[data-key="p4_year_rate"]');
+  if(yrateEl && !store['p4_year_rate']){ yrateEl.innerText = '+2.07%'; }
+}
+init();
+</script>
 </body>
 </html>
