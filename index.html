@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>仿微博基金</title>
+  <title>仿微博基金 · 资产收益</title>
   <link rel="apple-touch-icon" href="https://img.icons8.com/color/512/weibo.png">
   <style>
     /* ====== 基础与通用样式 ====== */
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { background: #f2f2f2; color: #333; overflow-x: hidden; }
     .page { display: none; min-height: 100vh; flex-direction: column; background: #f2f2f2; position: relative; }
     .page.active { display: flex; }
@@ -187,7 +187,7 @@
     
     .ref-profit { background: #fdf6f6; margin: 0 15px; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px;}
     .ref-profit .left { font-weight: bold; color: #333;}
-    .ref-profit .right { color: #ff3b30; font-weight: bold;} /* 红色 */
+    .ref-profit .right { color: #ff3b30; font-weight: bold;}
     
     .my-fund-tabs { display: flex; padding: 15px; gap: 20px; font-size: 16px; color: #666;}
     .my-fund-tabs span.active { color: #333; font-weight: bold;}
@@ -207,9 +207,9 @@
     .progress-area { background: #fff; padding: 20px 15px 10px; }
     .progress-title { font-size: 16px; font-weight: bold; margin-bottom: 15px; }
     .progress-bar-bg { height: 8px; background: #eee; border-radius: 4px; display: flex; position: relative; margin-bottom: 10px; }
-    .progress-bar-green { height: 100%; background: #00a854; border-radius: 4px 0 0 4px; width: 75%;}
-    .progress-bar-orange { height: 100%; background: #ff3b30; border-radius: 0 4px 4px 0; width: 25%;}
-    .progress-avatar { position: absolute; top: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; transform: translateX(-50%); left: 75%; object-fit: cover;}
+    .progress-bar-green { height: 100%; background: #00a854; border-radius: 4px 0 0 4px; width: 74.95%;}
+    .progress-bar-orange { height: 100%; background: #ff3b30; border-radius: 0 4px 4px 0; width: 25.05%;}
+    .progress-avatar { position: absolute; top: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; transform: translateX(-50%); left: 74.95%; object-fit: cover;}
     .progress-labels { display: flex; justify-content: space-between; font-size: 13px; }
     .progress-labels .green { color: #00a854; }
     .progress-labels .orange { color: #ff3b30; }
@@ -269,7 +269,7 @@
     .x-axis { position: absolute; bottom: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-size: 10px; color: #999; z-index: 2;}
     .grid-line { position: absolute; width: 100%; border-bottom: 1px dashed #f0f0f0; z-index: 1;}
 
-    /* ====== 页面 6：组合持有详情（长图） ====== */
+    /* ====== 页面 6：组合持有详情 ====== */
     #page6 { background: #f5f5f5; padding-bottom: 70px; }
     .p6-nav { display: flex; align-items: center; padding: 10px 15px; background: #fff; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #eee;}
     .p6-nav .back { font-size: 24px; color: #333; width: 40px; cursor: pointer; }
@@ -287,7 +287,7 @@
     .p6-stats .col .val { font-size: 18px; font-weight: bold; }
     
     .p6-icons { display: flex; justify-content: space-around; padding: 20px 0; border-bottom: 1px solid #eee;}
-    .p6-icon { text-align: center; font-size: 13px; color: #333;}
+    .p6-icon { text-align: center; font-size: 13px; color: #333; cursor: pointer;}
     .p6-icon svg { width: 32px; height: 32px; fill: none; stroke: #333; stroke-width: 1.5; margin-bottom: 8px; }
 
     .p6-banner { background: #fff5f0; margin: 15px; padding: 15px; border-radius: 8px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #ff3b30; font-weight: bold;}
@@ -316,7 +316,7 @@
     .p6-fund-list { background: #fff; padding: 15px; }
     .p6-fund-list h3 { font-size: 18px; font-weight: bold; margin-bottom: 15px;}
     .p6-fund-header { display: flex; justify-content: space-between; font-size: 13px; color: #999; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;}
-    .p6-fund-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 15px 0;}
+    .p6-fund-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 15px 0; cursor: pointer;}
     .p6-fund-item:last-child { border-bottom: none; }
     .p6-fund-item .left { flex: 1;}
     .p6-fund-item .left h4 { font-size: 16px; color: #333; margin-bottom: 5px;}
@@ -681,7 +681,6 @@
       </div>
       <div style="text-align: center; padding: 15px; font-size: 14px; color: #666;">看看更多基金 ></div>
       
-      <!-- 近期热门 卡片式修复 -->
       <div class="hot-funds" style="padding: 15px; background: #f5f5f5; margin-top: 10px;">
         <h3 style="font-size: 18px; margin-bottom: 15px;">近期热门</h3>
         <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px;">
@@ -787,10 +786,11 @@
           <div class="m-card bg-green"><h4 contenteditable="false" data-key="m_5m_title">5月</h4><p contenteditable="false" data-key="m_5m_val" style="color: #00a854;">-7720.60</p></div>
           <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_6m_title">6月</h4><p contenteditable="false" data-key="m_6m_val" style="color: #ff3b30;">6010.42</p><div class="rate" contenteditable="false" data-key="m_6m_rate" style="color: #ff3b30;">1.52%</div></div>
           <div class="m-card bg-green"><h4 contenteditable="false" data-key="m_7m_title">7月</h4><p contenteditable="false" data-key="m_7m_val" style="color: #00a854;">-51862.89</p><div class="rate" contenteditable="false" data-key="m_7m_rate" style="color: #00a854;">-12.78%</div></div>
-         <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_8m_title">8月</h4><p contenteditable="false" data-key="m_8m_val" style="color: #ff3b30;">8000.00</p><div class="rate" contenteditable="false" data-key="m_8m_rate" style="color: #ff3b30;">2.50%</div></div>
-          <div class="m-card bg-green"><h4 contenteditable="false" data-key="m_9m_title">9月</h4><p contenteditable="false" data-key="m_9m_val" style="color: #00a854;">-6500.00</p><div class="rate" contenteditable="false" data-key="m_9m_rate" style="color: #00a854;">-1.90%</div></div>
-          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_10m_title">10月</h4><p contenteditable="false" data-key="m_10m_val" style="color: #ff3b30;">4500.00</p><div class="rate" contenteditable="false" data-key="m_10m_rate" style="color: #ff3b30;">1.30%</div></div>
-          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_11m_title">11月</h4><p contenteditable="false" data-key="m_11m_val" style="color: #ff3b30;">35750.00</p><div class="rate" contenteditable="false" data-key="m_11m_rate" style="color: #ff3b30;">10.50%</div></div>
+          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_8m_title">8月</h4><p contenteditable="false" data-key="m_8m_val" style="color: #ff3b30;">12041.28</p><div class="rate" contenteditable="false" data-key="m_8m_rate" style="color: #ff3b30;">3.31%</div></div>
+          <div class="m-card bg-green"><h4 contenteditable="false" data-key="m_9m_title">9月</h4><p contenteditable="false" data-key="m_9m_val" style="color: #00a854;">-16621.97</p><div class="rate" contenteditable="false" data-key="m_9m_rate" style="color: #00a854;">-4.42%</div></div>
+          <div class="m-card bg-green"><h4 contenteditable="false" data-key="m_10m_title">10月</h4><p contenteditable="false" data-key="m_10m_val" style="color: #00a854;">-28216.01</p><div class="rate" contenteditable="false" data-key="m_10m_rate" style="color: #00a854;">-7.64%</div></div>
+          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_11m_title">11月</h4><p contenteditable="false" data-key="m_11m_val" style="color: #ff3b30;">-5813.03</p><div class="rate" contenteditable="false" data-key="m_11m_rate" style="color: #ff3b30;">-2.09%</div></div>
+          <div class="m-card bg-red"><h4 contenteditable="false" data-key="m_12m_title">12月</h4><p contenteditable="false" data-key="m_12m_val" style="color: #ff3b30;">-1200.00</p><div class="rate" contenteditable="false" data-key="m_12m_rate" style="color: #ff3b30;">-1.20%</div></div>
         </div>
       </div>
 
@@ -858,7 +858,7 @@
     </div>
   </div>
 
-  <!-- ================= 页面 6：组合持有详情（长图页） ================= -->
+  <!-- ================= 页面 6：组合持有详情 ================= -->
   <div id="page6" class="page">
     <div class="p6-nav">
       <div class="back" onclick="goToPage('page5')">‹</div>
@@ -959,49 +959,49 @@
         <div contenteditable="false">持有收益率 ⇅</div>
       </div>
       
-      <div class="p6-fund-item">
+      <div class="p6-fund-item" onclick="goToPage('page4')">
         <div class="left"><h4 contenteditable="false" data-key="p6_f1_name">国金惠诚A</h4><p contenteditable="false" data-key="p6_f1_code">010249</p></div>
         <div class="mid"><h4 contenteditable="false" data-key="p6_f1_amt" style="color: #ff3b30;">77,950.23元</h4></div>
         <div class="right" contenteditable="false" data-key="p6_f1_rate" style="color: #ff3b30;">-5.05% ⌄</div>
       </div>
       
-      <div class="p6-fund-item">
+      <div class="p6-fund-item" onclick="goToPage('page4')">
         <div class="left"><h4 contenteditable="false" data-key="p6_f2_name">光大保德信国证机器人产业指数发起式C</h4><p contenteditable="false" data-key="p6_f2_code">025318</p></div>
         <div class="mid"><h4 contenteditable="false" data-key="p6_f2_amt" style="color: #ff3b30;">62,059.54元</h4></div>
         <div class="right" contenteditable="false" data-key="p6_f2_rate" style="color: #ff3b30;">-23.11% ⌄</div>
       </div>
 
-      <div class="p6-fund-item">
+      <div class="p6-fund-item" onclick="goToPage('page4')">
         <div class="left"><h4 contenteditable="false" data-key="p6_f3_name">天弘中证光伏C</h4><p contenteditable="false" data-key="p6_f3_code">011103</p></div>
         <div class="mid"><h4 contenteditable="false" data-key="p6_f3_amt" style="color: #ff3b30;">56,647.58元</h4></div>
         <div class="right" contenteditable="false" data-key="p6_f3_rate" style="color: #ff3b30;">-38.13% ⌄</div>
       </div>
 
-      <div class="p6-fund-item">
+      <div class="p6-fund-item" onclick="goToPage('page4')">
         <div class="left"><h4 contenteditable="false" data-key="p6_f4_name">国金中证A500指数增强A</h4><p contenteditable="false" data-key="p6_f4_code">022485</p></div>
         <div class="mid"><h4 contenteditable="false" data-key="p6_f4_amt" style="color: #ff3b30;">43,783.80元</h4></div>
         <div class="right" contenteditable="false" data-key="p6_f4_rate" style="color: #ff3b30;">-20.90% ⌄</div>
       </div>
 
-      <div class="p6-fund-item">
+      <div class="p6-fund-item" onclick="goToPage('page4')">
         <div class="left"><h4 contenteditable="false" data-key="p6_f5_name">华安沪深300ETF联接C</h4><p contenteditable="false" data-key="p6_f5_code">008777</p></div>
         <div class="mid"><h4 contenteditable="false" data-key="p6_f5_amt" style="color: #ff3b30;">36,202.71元</h4></div>
         <div class="right" contenteditable="false" data-key="p6_f5_rate" style="color: #ff3b30;">-16.04% ⌄</div>
       </div>
 
-      <div class="p6-fund-item">
+      <div class="p6-fund-item" onclick="goToPage('page4')">
         <div class="left"><h4 contenteditable="false" data-key="p6_f6_name">国金中证1000指数增强A</h4><p contenteditable="false" data-key="p6_f6_code">017846</p></div>
         <div class="mid"><h4 contenteditable="false" data-key="p6_f6_amt" style="color: #ff3b30;">34,304.36元</h4></div>
         <div class="right" contenteditable="false" data-key="p6_f6_rate" style="color: #ff3b30;">-31.33% ⌄</div>
       </div>
 
-      <div class="p6-fund-item">
+      <div class="p6-fund-item" onclick="goToPage('page4')">
         <div class="left"><h4 contenteditable="false" data-key="p6_f7_name">富国信用债债券C</h4><p contenteditable="false" data-key="p6_f7_code">000192</p></div>
         <div class="mid"><h4 contenteditable="false" data-key="p6_f7_amt" style="color: #ff3b30;">20,696.42元</h4></div>
         <div class="right" contenteditable="false" data-key="p6_f7_rate" style="color: #ff3b30;">0.43% ⌄</div>
       </div>
 
-      <div class="p6-fund-item">
+      <div class="p6-fund-item" onclick="goToPage('page4')">
         <div class="left"><h4 contenteditable="false" data-key="p6_f8_name">华夏现金增利货币A/E</h4><p contenteditable="false" data-key="p6_f8_code">003003</p></div>
         <div class="mid"><h4 contenteditable="false" data-key="p6_f8_amt" style="color: #ff3b30;">7,891.73元</h4></div>
         <div class="right" contenteditable="false" data-key="p6_f8_rate" style="color: #ff3b30;">0.44% ⌄</div>
@@ -1016,162 +1016,286 @@
   </div>
 
   <script>
-   function goToPage(pageId) {
+    // ========== 全局状态 ==========
+    let currentMonth = 11;           // 1~12
+    const maxMonth = 12;
+    const minMonth = 1;
+    let isEditing = false;
+
+    // 各月收益数据（用于统一计算，单位：元）
+    const monthlyData = {
+      1:  { value: 0.00, type: 'zero', rate: '0.00%' },
+      2:  { value: 0.00, type: 'zero', rate: '0.00%' },
+      3:  { value: -394.83, type: 'loss', rate: '-0.10%' },
+      4:  { value: 5340.53, type: 'profit', rate: '1.35%' },
+      5:  { value: -7720.60, type: 'loss', rate: '-1.92%' },
+      6:  { value: 6010.42, type: 'profit', rate: '1.52%' },
+      7:  { value: -51862.89, type: 'loss', rate: '-12.78%' },
+      8:  { value: 12041.28, type: 'profit', rate: '3.31%' },
+      9:  { value: -16621.97, type: 'loss', rate: '-4.42%' },   // 9月改成绿色负收益
+      10: { value: -28216.01, type: 'loss', rate: '-7.64%' },
+      11: { value: -5813.03, type: 'loss', rate: '-2.09%' },
+      12: { value: -1200.00, type: 'loss', rate: '-1.20%' }
+    };
+
+    // 各月工作日天数（近似，用于平均日收益）
+    const workDaysPerMonth = {
+      1: 21, 2: 20, 3: 21, 4: 21, 5: 21, 6: 21, 7: 22, 8: 21, 9: 21, 10: 22, 11: 21, 12: 22
+    };
+
+    // 节假日（示例：周末自动判定，这里只放几个固定节日）
+    const holidays = [
+      '2026-01-01', '2026-02-15', '2026-02-16', '2026-02-17', '2026-04-04', '2026-04-05', '2026-04-06',
+      '2026-05-01', '2026-05-02', '2026-05-03', '2026-06-19', '2026-09-25', '2026-10-01', '2026-10-02',
+      '2026-10-03', '2026-10-04', '2026-10-05'
+    ];
+
+    // ---------- 工具函数 ----------
+    function formatMoney(n) {
+      return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // 获取某月日收益（返回 日期->值 的映射）
+    function getDailyProfits(year, month) {
+      const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+      const monthKey = `${year}-${String(month).padStart(2, '0')}`;
+      const total = monthlyData[month]?.value ?? 0;
+      // 计算该月有效工作日数量（排除周末和节假日）
+      let workDays = 0;
+      const dailyMap = {};
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${monthKey}-${String(d).padStart(2, '0')}`;
+        const dateObj = new Date(year, month - 1, d);
+        const dayOfWeek = dateObj.getDay(); // 0=周日, 6=周六
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        const isHoliday = holidays.includes(dateStr);
+        if (!isWeekend && !isHoliday) {
+          workDays++;
+        }
+      }
+      // 平均日收益（仅工作日有收益）
+      const avgDaily = workDays > 0 ? total / workDays : 0;
+      // 分配到每天（节假日和周末为0）
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${monthKey}-${String(d).padStart(2, '0')}`;
+        const dateObj = new Date(year, month - 1, d);
+        const dayOfWeek = dateObj.getDay();
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        const isHoliday = holidays.includes(dateStr);
+        if (isWeekend || isHoliday) {
+          dailyMap[d] = 0;
+        } else {
+          // 给每天加一点随机波动（让数字不千篇一律），但总和保持不变
+          // 简单处理：先用平均值，最后一天补齐差额
+          dailyMap[d] = avgDaily;
+        }
+      }
+      // 修正误差（由于四舍五入导致的总和偏差，调整最后一个工作日）
+      if (workDays > 0) {
+        const sum = Object.values(dailyMap).reduce((a, b) => a + b, 0);
+        const diff = total - sum;
+        // 找到最后一个工作日
+        for (let d = daysInMonth; d >= 1; d--) {
+          const dateStr = `${monthKey}-${String(d).padStart(2, '0')}`;
+          const dateObj = new Date(year, month - 1, d);
+          const dayOfWeek = dateObj.getDay();
+          const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+          const isHoliday = holidays.includes(dateStr);
+          if (!isWeekend && !isHoliday) {
+            dailyMap[d] += diff;
+            break;
+          }
+        }
+      }
+      return dailyMap;
+    }
+
+    // 渲染日历
+    function renderCalendar() {
+      const monthKey = `2026-${String(currentMonth).padStart(2, '0')}`;
+      document.querySelector('[data-key="cal_month_str"]').innerText = `2026年${currentMonth}月`;
+
+      const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][currentMonth - 1];
+      // 2026年1月1日是周四, 我们计算当月1号星期几
+      const firstDay = new Date(2026, currentMonth - 1, 1).getDay(); // 0=周日
+      // 日历偏移：周日=0，周一=1... 所以偏移量就是 firstDay
+      const offset = firstDay;
+
+      // 获取每日收益
+      const dailyMap = getDailyProfits(2026, currentMonth);
+      // 获取该月总收益、类型
+      const monthInfo = monthlyData[currentMonth] || { value: 0, type: 'zero', rate: '0.00%' };
+
+      let html = '';
+      for (let i = 0; i < offset; i++) {
+        html += `<div class="cal-item empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${monthKey}-${String(d).padStart(2, '0')}`;
+        const dateObj = new Date(2026, currentMonth - 1, d);
+        const dayOfWeek = dateObj.getDay();
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        const isHoliday = holidays.includes(dateStr);
+        const val = dailyMap[d] ?? 0;
+        let stateClass = 'zero';
+        let displayVal = '0.00';
+        if (!isWeekend && !isHoliday && val !== 0) {
+          if (val > 0) {
+            stateClass = 'profit';
+            displayVal = '+' + formatMoney(val);
+          } else if (val < 0) {
+            stateClass = 'loss';
+            displayVal = formatMoney(val);
+          } else {
+            stateClass = 'zero';
+            displayVal = '0.00';
+          }
+        } else {
+          stateClass = 'zero';
+          displayVal = '0.00';
+        }
+        // 高亮今天（11月24日）
+        if (currentMonth === 11 && d === 24) {
+          stateClass = 'active';
+        }
+
+        html += `
+          <div class="cal-item ${stateClass}">
+            <div class="d" contenteditable="false" data-key="${monthKey}_d${d}_d">${d}</div>
+            <div class="v" contenteditable="false" data-key="${monthKey}_d${d}_v">${displayVal}</div>
+          </div>
+        `;
+      }
+      document.getElementById('calendarDays').innerHTML = html;
+
+      // 重新加载编辑数据
+      if (isEditing) {
+        document.querySelectorAll('#calendarDays [data-key]').forEach(el => el.setAttribute('contenteditable', 'true'));
+      }
+      loadData();
+    }
+
+    // 切换月份
+    function changeMonth(step) {
       if (document.body.classList.contains('editing')) return;
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(pageId).classList.add('active');
-      window.scrollTo(0, 0);
-      
-      document.querySelectorAll('.edit-btn').forEach(btn => btn.style.display = 'none');
-      let btn = document.getElementById('btn-' + pageId);
-      if (btn && !localStorage.getItem(pageId + '_locked')) {
-        btn.style.display = 'block';
+      const nextM = currentMonth + step;
+      if (nextM >= minMonth && nextM <= maxMonth) {
+        currentMonth = nextM;
+        renderCalendar();
       }
     }
 
+    // 切换收益视图
     function switchProfitView(viewId, btn) {
       if (document.body.classList.contains('editing')) return;
       document.getElementById('view-calendar').style.display = 'none';
       document.getElementById('view-monthly').style.display = 'none';
       document.getElementById('view-yearly').style.display = 'none';
       document.getElementById(viewId).style.display = 'block';
-      
+
       document.querySelectorAll('.view-tabs div').forEach(d => d.classList.remove('active'));
       btn.classList.add('active');
+
+      // 如果切换到月历，刷新数字
+      if (viewId === 'view-monthly') {
+        updateMonthlyView();
+      }
+      if (viewId === 'view-yearly') {
+        updateYearlyView();
+      }
     }
 
-    let currentMonth = 11;
-    const maxMonth = 12;
-    const minMonth = 1;
-
-    // 法定节假日（简化版：1月1-3日，5月1-5日，10月1-7日）
-    const holidays = [
-      '1-1','1-2','1-3','5-1','5-2','5-3','5-4','5-5','10-1','10-2','10-3','10-4','10-5','10-6','10-7'
-    ];
-
-    function renderCalendar() {
-      document.querySelector('[data-key="cal_month_str"]').innerText = `2026年${currentMonth}月`;
-      const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-      const totalDays = daysInMonth[currentMonth - 1];
-      const firstDay = new Date(2026, currentMonth - 1, 1).getDay(); 
-      
-      let html = '';
-      for(let i = 0; i < firstDay; i++) { html += `<div class="cal-item empty"></div>`; }
-      
-      // 各个月的目标总收益（根据你的要求重新分配）
-      const monthTargets = {
-        1: 0, 2: 0, 
-        3: -394.83, 4: 5340.53, 5: -7720.60, 6: 6010.42, 
-        7: -18000, 8: 8000, 
-        9: -6500, 10: 4500, 11: 35750
-      };
-      
-      let target = monthTargets[currentMonth] || 0;
-      let validDays = [];
-      
-      // 找出本月所有可交易的日期（非周末、非法定节假日）
-      for(let i = 1; i <= totalDays; i++) {
-        let dayOfWeek = (firstDay + i - 1) % 7;
-        let isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        let isHoliday = holidays.includes(`${currentMonth}-${i}`);
-        if (!isWeekend && !isHoliday) validDays.push(i);
-      }
-      
-      // 智能分配每天金额，使得总和等于 target
-      let dailyValues = {};
-      let sum = 0;
-      validDays.forEach((day, index) => {
-        // 生成不规则波动（有正有负，落差大）
-        let base = (Math.random() - 0.45) * (Math.abs(target) * 0.15); 
-        dailyValues[day] = base;
-        sum += base;
-      });
-      
-      // 修正误差，确保加总完美吻合
-      let diff = target - sum;
-      if (validDays.length > 0) {
-        dailyValues[validDays[validDays.length - 1]] += diff; 
-      }
-
-      for(let i = 1; i <= totalDays; i++) {
-        let dayOfWeek = (firstDay + i - 1) % 7;
-        let isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        let isHoliday = holidays.includes(`${currentMonth}-${i}`);
-        let stateClass = 'zero';
-        let displayVal = '0';
-        let key = `m${currentMonth}_d${i}`;
-        
-        if (isWeekend || isHoliday || [1, 2].includes(currentMonth)) {
-          stateClass = 'zero'; displayVal = '0';
-        } else {
-          let val = dailyValues[i] || 0;
-          if (val > 0) { stateClass = 'profit'; displayVal = `+${val.toFixed(2)}`; }
-          else if (val < 0) { stateClass = 'loss'; displayVal = `${val.toFixed(2)}`; }
-          else { stateClass = 'zero'; displayVal = '0'; }
+    // 更新月历视图数字（基于 monthlyData）
+    function updateMonthlyView() {
+      for (let m = 1; m <= 12; m++) {
+        const info = monthlyData[m];
+        const valEl = document.querySelector(`[data-key="m_${m}m_val"]`);
+        const rateEl = document.querySelector(`[data-key="m_${m}m_rate"]`);
+        if (valEl) {
+          valEl.innerText = formatMoney(info.value);
+          valEl.style.color = info.value > 0 ? '#ff3b30' : (info.value < 0 ? '#00a854' : '#999');
+          // 更新卡片背景色
+          const card = valEl.closest('.m-card');
+          if (card) {
+            card.className = 'm-card ' + (info.value > 0 ? 'bg-red' : (info.value < 0 ? 'bg-green' : 'bg-grey'));
+          }
         }
-
-        // 强制 11月24号保持蓝色高亮
-        if (currentMonth === 11 && i === 24) {
-          stateClass = 'active'; 
-          displayVal = '+1307.60';
+        if (rateEl) {
+          rateEl.innerText = info.rate;
+          rateEl.style.color = info.value > 0 ? '#ff3b30' : (info.value < 0 ? '#00a854' : '#999');
         }
-
-        html += `
-          <div class="cal-item ${stateClass}">
-            <div class="d" contenteditable="false" data-key="${key}_d">${i}</div>
-            <div class="v" contenteditable="false" data-key="${key}_v">${displayVal}</div>
-          </div>
-        `;
       }
-      document.getElementById('calendarDays').innerHTML = html;
-      if(isEditing) {
-        document.querySelectorAll('#calendarDays [data-key]').forEach(el => el.setAttribute('contenteditable', 'true'));
-      }
-      loadData();
     }
 
-    function changeMonth(step) {
+    // 更新年历视图数字（累计）
+    function updateYearlyView() {
+      const total = Object.values(monthlyData).reduce((s, v) => s + v.value, 0);
+      const totalRate = Object.values(monthlyData).reduce((s, v) => s + parseFloat(v.rate), 0);
+      const yearEl = document.querySelector('[data-key="y_2026_val"]');
+      const yearRateEl = document.querySelector('[data-key="y_2026_rate"]');
+      if (yearEl) {
+        yearEl.innerText = formatMoney(total);
+        yearEl.style.color = total > 0 ? '#ff3b30' : (total < 0 ? '#00a854' : '#999');
+      }
+      if (yearRateEl) {
+        yearRateEl.innerText = totalRate.toFixed(2) + '%';
+        yearRateEl.style.color = total > 0 ? '#ff3b30' : (total < 0 ? '#00a854' : '#999');
+      }
+      const card = yearEl?.closest('.yearly-card');
+      if (card) {
+        card.className = 'yearly-card ' + (total > 0 ? 'bg-red' : (total < 0 ? 'bg-green' : 'bg-grey'));
+      }
+    }
+
+    // ---------- 页面切换 ----------
+    function goToPage(pageId) {
       if (document.body.classList.contains('editing')) return;
-      const nextM = currentMonth + step;
-      if(nextM >= minMonth && nextM <= maxMonth) {
-        currentMonth = nextM;
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo(0, 0);
+
+      document.querySelectorAll('.edit-btn').forEach(btn => btn.style.display = 'none');
+      let btn = document.getElementById('btn-' + pageId);
+      if (btn && !localStorage.getItem(pageId + '_locked')) {
+        btn.style.display = 'block';
+      }
+
+      // 如果进入资产分析页，刷新日历和月历
+      if (pageId === 'page4') {
         renderCalendar();
+        updateMonthlyView();
+        updateYearlyView();
       }
     }
 
-    let isEditing = false;
+    // ---------- 数据持久化 ----------
     function loadData() {
       document.querySelectorAll('[data-key]').forEach(el => {
-        const val = localStorage.getItem(el.getAttribute('data-key'));
+        const key = el.getAttribute('data-key');
+        const val = localStorage.getItem(key);
         if (val !== null) el.innerText = val;
       });
     }
 
-    window.onload = function() {
-      renderCalendar();
-      loadData();
-      document.querySelectorAll('.edit-btn').forEach(btn => btn.style.display = 'none');
-      if (!localStorage.getItem('page1_locked')) {
-        document.getElementById('btn-page1').style.display = 'block';
-      }
-    };
-
+    // ---------- 编辑模式 ----------
     function toggleEdit(pageId) {
       isEditing = !isEditing;
       const btn = document.getElementById('btn-' + pageId);
       const pageEl = document.getElementById(pageId);
       const editables = pageEl.querySelectorAll('[data-key]');
-      
+
       if (isEditing) {
         btn.innerHTML = '💾 保存并锁定';
         btn.style.background = '#ff3b30';
         pageEl.classList.add('editing');
         editables.forEach(el => el.setAttribute('contenteditable', 'true'));
       } else {
-        if(!confirm('保存后当前页面将无法再次修改，确定保存吗？')) {
-          isEditing = true; return;
+        if (!confirm('保存后当前页面将无法再次修改，确定保存吗？')) {
+          isEditing = true;
+          return;
         }
-        btn.style.display = 'none'; 
+        btn.style.display = 'none';
         pageEl.classList.remove('editing');
         editables.forEach(el => {
           el.setAttribute('contenteditable', 'false');
@@ -1181,3 +1305,27 @@
         alert('当前页面数据已保存并锁定！');
       }
     }
+
+    // ---------- 初始化 ----------
+    window.onload = function() {
+      // 初始化月历视图数字
+      updateMonthlyView();
+      updateYearlyView();
+      renderCalendar();
+      loadData();
+      document.querySelectorAll('.edit-btn').forEach(btn => btn.style.display = 'none');
+      if (!localStorage.getItem('page1_locked')) {
+        document.getElementById('btn-page1').style.display = 'block';
+      }
+
+      // 为“收益明细”图标绑定事件（page6）
+      document.querySelectorAll('.p6-icon').forEach((icon, idx) => {
+        if (idx === 1) {
+          icon.onclick = function() { goToPage('page4'); };
+        }
+      });
+      // 为持仓基金列表项绑定点击（已在HTML中通过onclick绑定）
+    };
+  </script>
+</body>
+</html>
