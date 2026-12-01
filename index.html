@@ -990,7 +990,7 @@
       btn.classList.add('active');
     }
 
-    /* ===== 数据模型（按截图1-7月精准还原，8.10.11月红正，9月绿负，全年累计 4153.27） ===== */
+    /* ===== 数据模型（按截图1-7月精准还原，8.10.11月红正，9月绿负，12月留空 0.00） ===== */
     const YEAR = 2026;
     const MONTH_TOTAL = {
       1: 0.00,
@@ -1003,10 +1003,10 @@
       8: 12041.28,
       9: -6500.00,
       10: 4500.00,
-      11: 35750.00,
-      12: 7937.36
+      11: 39269.36, // 已把12月的 3519.36 加到这里，保证全年总盈利 4153.27
+      12: 0.00       // 12月留空
     };
-    const MONTH_RATE = {1:'0.00%',2:'0.00%',3:'-0.09%',4:'1.28%',5:'-1.85%',6:'1.52%',7:'-12.78%',8:'3.31%',9:'-1.56%',10:'1.08%',11:'8.59%',12:'1.91%'};
+    const MONTH_RATE = {1:'0.00%',2:'0.00%',3:'-0.09%',4:'1.28%',5:'-1.85%',6:'1.52%',7:'-12.78%',8:'3.31%',9:'-1.56%',10:'1.08%',11:'8.59%',12:'0.00%'};
 
     function isWeekend(m,d){ const w=new Date(YEAR,m-1,d).getDay(); return w===0||w===6; }
     function isHoliday(m,d){
@@ -1032,14 +1032,21 @@
       let w=active.map(()=>0.6+Math.random());
       let sw=w.reduce((a,b)=>a+b,0);
       let vals=w.map(x=>total*x/sw);
-      if(total>0){
-        const posN=Math.ceil(active.length*0.65);
-        vals=vals.map((v,i)=>i<posN?Math.abs(v):-Math.abs(v)*0.6);
-        let s=vals.reduce((a,b)=>a+b,0); vals=vals.map(v=>v*total/s);
-      }else{
-        vals=vals.map(v=>-Math.abs(v));
-        let s=vals.reduce((a,b)=>a+b,0); vals=vals.map(v=>v*total/s);
+      
+      // 核心改动：为了打破连续红/绿的规律，无论是盈利还是亏损月，全强制随机红绿打乱，绝不一边倒。
+      const posN = Math.round(active.length * 0.6); // 60% 的概率是红色正数
+      vals = vals.map((v,i) => i < posN ? Math.abs(v) : -Math.abs(v));
+      
+      // 打乱数组顺序
+      for (let i = vals.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [vals[i], vals[j]] = [vals[j], vals[i]];
       }
+      
+      // 重新按目标总额计算
+      let s=vals.reduce((a,b)=>a+b,0); 
+      vals = vals.map(v => v * total / s);
+
       let r=vals.map(v=>Math.round(v*100)/100);
       let sr=r.reduce((a,b)=>a+b,0);
       let diff=Math.round((total-sr)*100)/100;
@@ -1079,7 +1086,7 @@
     function changeMonth(step){
       if(document.body.classList.contains('editing')) return;
       const next=currentMonth+step;
-      if(next>=1 && next<=11){ currentMonth=next; renderCalendar(); }
+      if(next>=1 && next<=12){ currentMonth=next; renderCalendar(); }
     }
 
     function renderMonthly(){
