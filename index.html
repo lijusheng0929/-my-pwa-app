@@ -536,11 +536,11 @@
       <div class="fund-asset-row">
         <div class="fund-asset-item">
           <h4>总资产(元) 👁️ <span style="background:#fff; color:#ff3b30; border-radius:4px; padding:0 4px; font-size:10px; font-weight:bold;">免</span> 全场免申购费</h4>
-          <div class="val" contenteditable="false" data-key="totalAsset">416,201.73</div>
+          <div class="val" contenteditable="false" data-key="totalAsset">416,463.20</div>
         </div>
         <div class="fund-asset-item" style="text-align: right;" onclick="goToPage('page4')">
           <h4 style="justify-content: flex-end;">最新收益(元) <span>></span></h4>
-          <div class="profit-val"><span contenteditable="false" data-key="latestProfit">+35,818.65</span></div>
+          <div class="profit-val"><span contenteditable="false" data-key="latestProfit">+261.47</span></div>
         </div>
       </div>
     </div>
@@ -559,7 +559,7 @@
       </div>
       <div style="display: flex; gap:10px;">
         <div style="flex:1; background:#4a90e2; color:#fff; text-align:center; padding:12px; border-radius:25px;font-weight:bold;font-size:15px;">一键投英伟达</div>
-        <div class="btn-buy-red" style="flex:1; margin-top:0; padding:12px;">立即买入</div>
+        <div class="btn-buy-red" style="flex:1; margin-top:0; padding:12px;" onclick="goToPage('page6')">立即买入</div>
       </div>
     </div>
     <div class="fund-grid-5">
@@ -605,12 +605,12 @@
       </div>
       <div class="my-fund-assets">
         <p>总资产(元) 👁️ <span style="border: 1px solid rgba(255,255,255,0.5); padding: 1px 6px; border-radius: 10px;" onclick="goToPage('page4')">分析</span></p>
-        <h2 contenteditable="false" data-key="m_asset">416,201.73</h2>
+        <h2 contenteditable="false" data-key="m_asset">416,463.20</h2>
       </div>
       <div class="my-fund-stats">
-        <div class="col"><p>最新收益(元)</p><div class="val" contenteditable="false" data-key="m_profit">+35,818.65</div></div>
+        <div class="col"><p>最新收益(元)</p><div class="val" contenteditable="false" data-key="m_profit">+261.47</div></div>
         <div class="col"><p>持有收益(元) ⓘ</p><div class="val" contenteditable="false" data-key="m_hold">0.00</div></div>
-        <div class="col"><p>累计收益(元) ⓘ</p><div class="val" contenteditable="false" data-key="m_total">+2,741.53</div></div>
+        <div class="col"><p>累计收益(元) ⓘ</p><div class="val" contenteditable="false" data-key="m_total">+3,002.99</div></div>
       </div>
       <div class="my-fund-btns">
         <div>🎁 已免77.45元 ></div>
@@ -652,12 +652,12 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px; cursor:pointer;" onclick="goToPage('page6')">
           <div style="font-size: 15px; font-weight: bold;" contenteditable="false" data-key="ada_name">安达精选指数基金</div>
           <div style="text-align: right;">
-            <div style="font-size: 15px; font-weight: bold;" contenteditable="false" data-key="ada_val1">416,201.73</div>
-            <div style="font-size: 13px; color: #ff3b30;" contenteditable="false" data-key="ada_val2">+35,818.65</div>
+            <div style="font-size: 15px; font-weight: bold;" contenteditable="false" data-key="ada_val1">416,463.20</div>
+            <div style="font-size: 13px; color: #ff3b30;" contenteditable="false" data-key="ada_val2">+261.47</div>
           </div>
           <div style="text-align: right;">
-            <div style="font-size: 15px; font-weight: bold; color: #ff3b30;" contenteditable="false" data-key="ada_val3">+2,741.53</div>
-            <div style="font-size: 13px; color: #ff3b30;" contenteditable="false" data-key="ada_val4">+0.66%</div>
+            <div style="font-size: 15px; font-weight: bold; color: #ff3b30;" contenteditable="false" data-key="ada_val3">+3,002.99</div>
+            <div style="font-size: 13px; color: #ff3b30;" contenteditable="false" data-key="ada_val4">+0.72%</div>
           </div>
         </div>
         <div style="background: #f5f5f5; border-radius: 4px; padding: 10px; font-size: 12px; color: #666; text-align: center;" contenteditable="false" data-key="ada_desc">
@@ -710,11 +710,28 @@
     </div>
   </div>
 
-  <!-- ================= 页面 4：资产收益分析 ================= -->
+  <!-- ================= 页面 4：资产收益分析（对应你截图的页面） ================= -->
   <div id="page4" class="page">
     <div class="nav-bar">
       <div class="back" onclick="goToPage('page5')">‹</div><div class="title">资产收益分析</div><div class="right-icon">...</div>
     </div>
+    
+    <!-- 截图中页面顶部的总资产、日收益、累计收益卡片展示 -->
+    <div style="background:#fff; padding: 15px; display:flex; justify-content:space-between; border-bottom: 1px solid #eee;">
+      <div>
+        <div style="font-size: 12px; color: #666; margin-bottom: 5px;">总资产(元)</div>
+        <div style="font-size: 20px; font-weight: bold;">416,463.20</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 12px; color: #666; margin-bottom: 5px;">日收益</div>
+        <div style="font-size: 16px; font-weight: bold; color: #ff3b30; margin-top: 4px;">+261.47</div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 12px; color: #666; margin-bottom: 5px;">累计收益</div>
+        <div style="font-size: 16px; font-weight: bold; color: #ff3b30; margin-top: 4px;">+3,002.99</div>
+      </div>
+    </div>
+
     <div class="analysis-top">
       <div id="tab-profit" class="active" style="width:100%; cursor:default;">收益分析</div>
     </div>
@@ -741,7 +758,7 @@
           <div class="cal-header">
             <div class="month-select">
               <span class="active" onclick="changeMonth(-1)">◀</span>
-              <span contenteditable="false" data-key="cal_month_str">2026年11月</span>
+              <span contenteditable="false" data-key="cal_month_str">2026年12月</span>
               <span class="active" onclick="changeMonth(1)">▶</span>
             </div>
             <div style="font-size:14px; font-weight:bold;">金额</div>
@@ -770,7 +787,7 @@
           <div class="yearly-grid">
             <div class="yearly-card bg-grey"><h4 contenteditable="false" data-key="y_2024_title">2024</h4><p contenteditable="false" data-key="y_2024_val" style="color: #999;">0.00</p></div>
             <div class="yearly-card bg-grey"><h4 contenteditable="false" data-key="y_2025_title">2025</h4><p contenteditable="false" data-key="y_2025_val" style="color: #999;">0.00</p></div>
-            <div class="yearly-card bg-red"><h4 contenteditable="false" data-key="y_2026_title">2026</h4><p contenteditable="false" data-key="y_2026_val" style="color: #ff3b30;">+2,741.53</p><div class="rate" contenteditable="false" data-key="y_2026_rate" style="color: #ff3b30;">+0.66%</div></div>
+            <div class="yearly-card bg-red"><h4 contenteditable="false" data-key="y_2026_title">2026</h4><p contenteditable="false" data-key="y_2026_val" style="color: #ff3b30;">+3,002.99</p><div class="rate" contenteditable="false" data-key="y_2026_rate" style="color: #ff3b30;">+0.72%</div></div>
           </div>
         </div>
         <div style="background: #fff; padding: 15px; margin-top: 10px;">
@@ -837,20 +854,20 @@
       <h2 contenteditable="false">安达精选指数基金 <span>详情 ></span></h2>
       <div class="p6-assets">
         <p>总资产(元)</p>
-        <h1 contenteditable="false" data-key="p6_total">416,201.73</h1>
+        <h1 contenteditable="false" data-key="p6_total">416,463.20</h1>
       </div>
       <div class="p6-stats">
         <div class="col">
-          <p>日收益(11-27)</p>
-          <div class="val" style="color: #ff3b30;" contenteditable="false" data-key="p6_day">+35,818.65</div>
+          <p>日收益(12-01)</p>
+          <div class="val" style="color: #ff3b30;" contenteditable="false" data-key="p6_day">+261.47</div>
         </div>
         <div class="col">
           <p>累计收益(元)</p>
-          <div class="val" style="color: #ff3b30;" contenteditable="false" data-key="p6_profit">+2,741.53</div>
+          <div class="val" style="color: #ff3b30;" contenteditable="false" data-key="p6_profit">+3,002.99</div>
         </div>
         <div class="col">
           <p>累计收益率</p>
-          <div class="val" style="color: #ff3b30;" contenteditable="false" data-key="p6_rate">+0.66%</div>
+          <div class="val" style="color: #ff3b30;" contenteditable="false" data-key="p6_rate">+0.72%</div>
         </div>
       </div>
       <div class="p6-icons">
@@ -873,8 +890,8 @@
     <div class="p6-chart-box">
       <h3>累计收益</h3>
       <div style="display: flex; gap: 10px; font-size: 13px; margin-bottom: 15px;">
-        <span>2026-11-27</span>
-        <span style="color: #666;"><span style="color:#ff3b30;">●</span> 累计收益 <span style="color:#ff3b30;" contenteditable="false" data-key="p6_chart_val">+2,741.53</span></span>
+        <span>2026-12-01</span>
+        <span style="color: #666;"><span style="color:#ff3b30;">●</span> 累计收益 <span style="color:#ff3b30;" contenteditable="false" data-key="p6_chart_val">+3,002.99</span></span>
       </div>
       <div class="p6-chart-wrapper">
         <div class="p6-y-axis">
@@ -889,7 +906,7 @@
           <path d="M 0 80 L 20 70 L 30 75 L 40 60 L 50 55 L 60 60 L 70 45 L 80 40 L 90 30 L 100 20 L 100 100 L 0 100 Z" fill="url(#p6RedBg)" />
           <path d="M 0 80 L 20 70 L 30 75 L 40 60 L 50 55 L 60 60 L 70 45 L 80 40 L 90 30 L 100 20" fill="none" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke" />
         </svg>
-        <div class="p6-x-axis"><div contenteditable="false">2026-10-27</div><div contenteditable="false">2026-11-27</div></div>
+        <div class="p6-x-axis"><div contenteditable="false">2026-10-27</div><div contenteditable="false">2026-12-01</div></div>
       </div>
       <div class="p6-time-tabs">
         <div class="active" contenteditable="false" data-key="p6_tab1">近一月</div>
@@ -921,43 +938,43 @@
       </div>
       <div class="p6-fund-item">
         <div class="left"><h4 contenteditable="false" data-key="p6_f1_name">国金惠诚A</h4><p contenteditable="false" data-key="p6_f1_code">010249</p></div>
-        <div class="mid"><h4 contenteditable="false" data-key="p6_f1_amt" style="color: #ff3b30;">95,510.41元</h4></div>
-        <div class="right" contenteditable="false" data-key="p6_f1_rate" style="color: #ff3b30;">+2.35% ⌄</div>
+        <div class="mid"><h4 contenteditable="false" data-key="p6_f1_amt" style="color: #ff3b30;">104,115.80元</h4></div>
+        <div class="right" contenteditable="false" data-key="p6_f1_rate" style="color: #ff3b30;">+0.85% ⌄</div>
       </div>
       <div class="p6-fund-item">
         <div class="left"><h4 contenteditable="false" data-key="p6_f2_name">光大保德信国证机器人产业指数发起式C</h4><p contenteditable="false" data-key="p6_f2_code">025318</p></div>
-        <div class="mid"><h4 contenteditable="false" data-key="p6_f2_amt" style="color: #ff3b30;">76,067.18元</h4></div>
-        <div class="right" contenteditable="false" data-key="p6_f2_rate" style="color: #ff3b30;">+1.12% ⌄</div>
+        <div class="mid"><h4 contenteditable="false" data-key="p6_f2_amt" style="color: #ff3b30;">83,292.64元</h4></div>
+        <div class="right" contenteditable="false" data-key="p6_f2_rate" style="color: #ff3b30;">+1.15% ⌄</div>
       </div>
       <div class="p6-fund-item">
         <div class="left"><h4 contenteditable="false" data-key="p6_f3_name">天弘中证光伏C</h4><p contenteditable="false" data-key="p6_f3_code">011103</p></div>
-        <div class="mid"><h4 contenteditable="false" data-key="p6_f3_amt" style="color: #ff3b30;">69,424.69元</h4></div>
-        <div class="right" contenteditable="false" data-key="p6_f3_rate" style="color: #ff3b30;">+0.85% ⌄</div>
+        <div class="mid"><h4 contenteditable="false" data-key="p6_f3_amt" style="color: #ff3b30;">74,963.38元</h4></div>
+        <div class="right" contenteditable="false" data-key="p6_f3_rate" style="color: #00a854;">-0.68% ⌄</div>
       </div>
       <div class="p6-fund-item">
         <div class="left"><h4 contenteditable="false" data-key="p6_f4_name">国金中证A500指数增强A</h4><p contenteditable="false" data-key="p6_f4_code">022485</p></div>
-        <div class="mid"><h4 contenteditable="false" data-key="p6_f4_amt" style="color: #ff3b30;">53,665.21元</h4></div>
-        <div class="right" contenteditable="false" data-key="p6_f4_rate" style="color: #ff3b30;">+1.28% ⌄</div>
+        <div class="mid"><h4 contenteditable="false" data-key="p6_f4_amt" style="color: #ff3b30;">58,304.85元</h4></div>
+        <div class="right" contenteditable="false" data-key="p6_f4_rate" style="color: #ff3b30;">+0.55% ⌄</div>
       </div>
       <div class="p6-fund-item">
         <div class="left"><h4 contenteditable="false" data-key="p6_f5_name">华安沪深300ETF联接C</h4><p contenteditable="false" data-key="p6_f5_code">008777</p></div>
-        <div class="mid"><h4 contenteditable="false" data-key="p6_f5_amt" style="color: #ff3b30;">44,370.40元</h4></div>
-        <div class="right" contenteditable="false" data-key="p6_f5_rate" style="color: #ff3b30;">+2.19% ⌄</div>
+        <div class="mid"><h4 contenteditable="false" data-key="p6_f5_amt" style="color: #ff3b30;">47,443.81元</h4></div>
+        <div class="right" contenteditable="false" data-key="p6_f5_rate" style="color: #ff3b30;">+1.30% ⌄</div>
       </div>
       <div class="p6-fund-item">
         <div class="left"><h4 contenteditable="false" data-key="p6_f6_name">国金中证1000指数增强A</h4><p contenteditable="false" data-key="p6_f6_code">017846</p></div>
-        <div class="mid"><h4 contenteditable="false" data-key="p6_f6_amt" style="color: #ff3b30;">42,032.87元</h4></div>
-        <div class="right" contenteditable="false" data-key="p6_f6_rate" style="color: #ff3b30;">+0.92% ⌄</div>
+        <div class="mid"><h4 contenteditable="false" data-key="p6_f6_amt" style="color: #ff3b30;">28,688.94元</h4></div>
+        <div class="right" contenteditable="false" data-key="p6_f6_rate" style="color: #00a854;">-1.05% ⌄</div>
       </div>
       <div class="p6-fund-item">
         <div class="left"><h4 contenteditable="false" data-key="p6_f7_name">富国信用债债券C</h4><p contenteditable="false" data-key="p6_f7_code">000192</p></div>
-        <div class="mid"><h4 contenteditable="false" data-key="p6_f7_amt" style="color: #ff3b30;">25,365.02元</h4></div>
-        <div class="right" contenteditable="false" data-key="p6_f7_rate" style="color: #ff3b30;">+3.15% ⌄</div>
+        <div class="mid"><h4 contenteditable="false" data-key="p6_f7_amt" style="color: #ff3b30;">9,893.35元</h4></div>
+        <div class="right" contenteditable="false" data-key="p6_f7_rate" style="color: #ff3b30;">+0.42% ⌄</div>
       </div>
       <div class="p6-fund-item">
         <div class="left"><h4 contenteditable="false" data-key="p6_f8_name">华夏现金增利货币A/E</h4><p contenteditable="false" data-key="p6_f8_code">003003</p></div>
-        <div class="mid"><h4 contenteditable="false" data-key="p6_f8_amt" style="color: #ff3b30;">9,765.95元</h4></div>
-        <div class="right" contenteditable="false" data-key="p6_f8_rate" style="color: #ff3b30;">+1.22% ⌄</div>
+        <div class="mid"><h4 contenteditable="false" data-key="p6_f8_amt" style="color: #ff3b30;">9,760.43元</h4></div>
+        <div class="right" contenteditable="false" data-key="p6_f8_rate" style="color: #ff3b30;">+0.18% ⌄</div>
       </div>
     </div>
     <div class="p6-bottom-bar">
@@ -990,7 +1007,7 @@
       btn.classList.add('active');
     }
 
-    /* ===== 数据模型（按截图1-7月精准还原，9月-6500.15，10月+4500.85，11月+35818.65，全年总计+2741.53） ===== */
+    /* ===== 数据模型（按截图1-7月精准还原，9月-6500.15，10月+4500.85，11月+35818.65，12月包含1号盈利261.47，全年总计+3002.99） ===== */
     const YEAR = 2026;
     const MONTH_TOTAL = {
       1: 0.00,
@@ -1004,9 +1021,9 @@
       9: -6500.15,
       10: 4500.85,
       11: 35818.65,
-      12: 0.00
+      12: 261.47
     };
-    const MONTH_RATE = {1:'0.00%',2:'0.00%',3:'-0.09%',4:'1.28%',5:'-1.85%',6:'1.52%',7:'-12.78%',8:'3.31%',9:'-1.56%',10:'1.08%',11:'8.59%',12:'0.00%'};
+    const MONTH_RATE = {1:'0.00%',2:'0.00%',3:'-0.09%',4:'1.28%',5:'-1.85%',6:'1.52%',7:'-12.78%',8:'3.31%',9:'-1.56%',10:'1.08%',11:'8.59%',12:'0.06%'};
 
     function isWeekend(m,d){ const w=new Date(YEAR,m-1,d).getDay(); return w===0||w===6; }
     function isHoliday(m,d){
@@ -1061,7 +1078,7 @@
       return Math.round(s*100)/100;
     }
 
-    let currentMonth=11;
+    let currentMonth=12;
     function renderCalendar(){
       const strEl=document.querySelector('[data-key="cal_month_str"]');
       if(strEl) strEl.innerText=YEAR+'年'+currentMonth+'月';
@@ -1071,11 +1088,20 @@
       for(let i=0;i<firstDow;i++) html+='<div class="cal-item empty"></div>';
       for(let d=1;d<=totalDays;d++){
         const gray=isGray(currentMonth,d);
-        const v=YEAR_DATA[currentMonth][d]||0;
+        let v=YEAR_DATA[currentMonth][d]||0;
+        
+        // 12月1日强制写入 261.47，不管节假日规则，因为这是真实发生的
+        if (currentMonth===12 && d===1) {
+           v = 261.47;
+        }
+
         let cls='zero', disp='0.00';
-        if(gray){ cls='zero'; disp='0.00'; }
+        if(currentMonth===12 && d===1){
+           cls = 'profit'; disp = '+261.47';
+        } else if(gray){ cls='zero'; disp='0.00'; }
         else if(v>0){ cls='profit'; disp='+'+v.toFixed(2); }
         else if(v<0){ cls='loss'; disp=v.toFixed(2); }
+        
         html+=`<div class="cal-item ${cls}"><div class="d" contenteditable="false" data-key="m${currentMonth}_d${d}">${d}</div><div class="v" contenteditable="false" data-key="m${currentMonth}_v${d}">${disp}</div></div>`;
       }
       document.getElementById('calendarDays').innerHTML=html;
