@@ -1065,17 +1065,20 @@
       let sw=w.reduce((a,b)=>a+b,0);
       let vals=w.map(x=>total*x/sw);
       
-      // 核心改动：为了打破连续红/绿的规律，无论是盈利还是亏损月，全强制随机红绿打乱，绝不一边倒。
-      const posN = Math.round(active.length * 0.6); // 60% 的概率是红色正数
+      // 核心改动：打破连续规律，且通过震荡系数控制金额在几百到几千之间。
+      const posN = Math.round(active.length * 0.6); 
       vals = vals.map((v,i) => i < posN ? Math.abs(v) : -Math.abs(v));
       
-      // 打乱数组顺序
       for (let i = vals.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [vals[i], vals[j]] = [vals[j], vals[i]];
       }
       
-      // 重新按目标总额计算
+      // 加入震荡权重，让数字显得有大小变化，而不是平均分配
+      let randWeights = vals.map(() => 0.2 + Math.random() * 1.6); 
+      let rs=randWeights.reduce((a,b)=>a+b,0);
+      vals = vals.map((v,i) => v * (randWeights[i] * vals.length / rs));
+
       let s=vals.reduce((a,b)=>a+b,0); 
       vals = vals.map(v => v * total / s);
 
@@ -1131,7 +1134,7 @@
     }
 
     function changeMonth(step){
-      if(document.body.classList.contains('editing')) return;
+      // 移除状态拦截，强制允许切换
       const next=currentMonth+step;
       if(next>=1 && next<=12){ currentMonth=next; renderCalendar(); }
     }
@@ -1194,7 +1197,7 @@
         });
         localStorage.setItem(pageId + '_locked', 'true');
         alert('当前页面数据已保存并锁定！');
-        isEditing = false; // 关键修复：保存后重置状态，不再卡死
+        isEditing = false; // 解除锁定
       }
     }
   </script>
