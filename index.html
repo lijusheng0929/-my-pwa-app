@@ -834,7 +834,6 @@
             <circle cx="40" cy="25" r="2" fill="#fff" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
             <circle cx="100" cy="85" r="2" fill="#00a854" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
           </svg>
-          <!-- 这里的最高/最低点，根据11月实际生成的每日数据动态计算。不造假！ -->
           <div class="chart-tag tag-red" style="top: 15%; left: 40%;" contenteditable="false" data-key="p_tag1">最高收益 15481.26元</div>
           <div class="chart-tag tag-green" style="bottom: 15%; right: 5%;" contenteditable="false" data-key="p_tag2">最低收益 -12117.40元</div>
           <div class="x-axis"><div contenteditable="false" data-key="p_x1">2026-10-31</div><div contenteditable="false" data-key="p_x2">2026-11-30</div></div>
@@ -1077,7 +1076,7 @@
         [vals[i], vals[j]] = [vals[j], vals[i]];
       }
       
-      // 加入震荡权重，让金额有大有小（几十、几百、几千波动）
+      // 加入震荡权重，让金额有大有小（几十、几百、几千波动），彻底解决“整数”问题
       let randWeights = vals.map(() => 0.1 + Math.random() * 1.5); 
       let rs=randWeights.reduce((a,b)=>a+b,0);
       vals = vals.map((v,i) => v * (randWeights[i] * vals.length / rs));
