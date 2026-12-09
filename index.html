@@ -755,10 +755,10 @@
       <div id="view-calendar">
         <div class="cal-box">
           <div class="cal-header">
-            <div class="month-select" onclick="handleArrowClick(event)">
-              <span class="active arrow-prev">◀</span>
-              <span contenteditable="false" data-key="cal_month_str">2026年12月</span>
-              <span class="active arrow-next">▶</span>
+            <div class="month-select">
+              <span class="active" id="btn-prev-month">◀</span>
+              <span id="cal_month_str">2026年12月</span>
+              <span class="active" id="btn-next-month">▶</span>
             </div>
             <div style="font-size:14px; font-weight:bold;">金额</div>
             <div style="color: #666; font-size: 13px;">筛选 ▼</div>
@@ -786,7 +786,7 @@
           <div class="yearly-grid">
             <div class="yearly-card bg-grey"><h4 contenteditable="false" data-key="y_2024_title">2024</h4><p contenteditable="false" data-key="y_2024_val" style="color: #999;">0.00</p></div>
             <div class="yearly-card bg-grey"><h4 contenteditable="false" data-key="y_2025_title">2025</h4><p contenteditable="false" data-key="y_2025_val" style="color: #999;">0.00</p></div>
-            <div class="yearly-card bg-red"><h4 contenteditable="false" data-key="y_2026_title">2026</h4><p contenteditable="false" data-key="y_2026_val" style="color: #ff3b30;">+2,632.28</p><div class="rate" contenteditable="false" data-key="y_2026_rate" style="color: #ff3b30;">+0.64%</div></div>
+            <div class="yearly-card bg-red"><h4 contenteditable="false" data-key="y_2026_title">2026</h4><p id="year-total-val" style="color: #ff3b30;">+2,632.28</p><div class="rate" id="year-total-rate" style="color: #ff3b30;">+0.64%</div></div>
           </div>
         </div>
         <div style="background: #fff; padding: 15px; margin-top: 10px;">
@@ -834,8 +834,8 @@
             <circle cx="40" cy="25" r="2" fill="#fff" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
             <circle cx="100" cy="85" r="2" fill="#00a854" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
           </svg>
-          <div class="chart-tag tag-red" style="top: 15%; left: 40%;" contenteditable="false" data-key="p_tag1">最高收益 15481.26元</div>
-          <div class="chart-tag tag-green" style="bottom: 15%; right: 5%;" contenteditable="false" data-key="p_tag2">最低收益 -12117.40元</div>
+          <div class="chart-tag tag-red" id="p_tag1" style="top: 15%; left: 40%;">最高收益 15481.26元</div>
+          <div class="chart-tag tag-green" id="p_tag2" style="bottom: 15%; right: 5%;">最低收益 -12117.40元</div>
           <div class="x-axis"><div contenteditable="false" data-key="p_x1">2026-10-31</div><div contenteditable="false" data-key="p_x2">2026-11-30</div></div>
         </div>
       </div>
@@ -1100,7 +1100,7 @@
 
     let currentMonth=12;
     function renderCalendar(){
-      const strEl=document.querySelector('[data-key="cal_month_str"]');
+      const strEl=document.getElementById('cal_month_str');
       if(strEl) strEl.innerText=YEAR+'年'+currentMonth+'月';
       const totalDays=new Date(YEAR,currentMonth,0).getDate();
       const firstDow=new Date(YEAR,currentMonth-1,1).getDay();
@@ -1139,39 +1139,38 @@
            cls='loss'; disp=v.toFixed(2); 
         }
         
-        html+=`<div class="cal-item ${cls}"><div class="d" contenteditable="false" data-key="m${currentMonth}_d${d}">${d}</div><div class="v" contenteditable="false" data-key="m${currentMonth}_v${d}">${disp}</div></div>`;
+        html+=`<div class="cal-item ${cls}"><div class="d" contenteditable="false">${d}</div><div class="v" contenteditable="false">${disp}</div></div>`;
       }
       document.getElementById('calendarDays').innerHTML=html;
       
       // 动态更新11月走势图的两端标签
       if(currentMonth === 11){
          if(maxV>0) {
-             const maxEl = document.querySelector('[data-key="p_tag1"]');
+             const maxEl = document.getElementById('p_tag1');
              if(maxEl) maxEl.innerText = '最高收益 ' + maxV.toFixed(2) + '元';
          }
          if(minV<0){
-             const minEl = document.querySelector('[data-key="p_tag2"]');
+             const minEl = document.getElementById('p_tag2');
              if(minEl) minEl.innerText = '最低收益 ' + minV.toFixed(2) + '元';
          }
       }
 
-      if(isEditing) document.querySelectorAll('#calendarDays [data-key]').forEach(el=>el.setAttribute('contenteditable','true'));
-      loadData();
+      // 在此处不再调用 loadData()，以防止覆盖动态生成的日历数字！
     }
 
-    // 彻底移除 isEditing 拦截！改用事件委托，确保点击绝对生效！
-    function handleArrowClick(e) {
-      if (e.target.classList.contains('arrow-prev')) {
-        changeMonth(-1);
-      } else if (e.target.classList.contains('arrow-next')) {
-        changeMonth(1);
-      }
-    }
-
-    function changeMonth(step){
-      const next=currentMonth+step;
+    // 彻底解决左右切换失效的问题
+    document.getElementById('btn-prev-month').addEventListener('click', function(e) {
+      e.preventDefault();
+      if (isEditing) return;
+      const next=currentMonth-1;
       if(next>=1 && next<=12){ currentMonth=next; renderCalendar(); }
-    }
+    });
+    document.getElementById('btn-next-month').addEventListener('click', function(e) {
+      e.preventDefault();
+      if (isEditing) return;
+      const next=currentMonth+1;
+      if(next>=1 && next<=12){ currentMonth=next; renderCalendar(); }
+    });
 
     function renderMonthly(){
       const box=document.getElementById('monthlyGrid'); if(!box) return;
@@ -1185,13 +1184,17 @@
       }
       box.innerHTML=html;
       if(isEditing) box.querySelectorAll('[data-key]').forEach(el=>el.setAttribute('contenteditable','true'));
-      loadData();
     }
 
     let isEditing = false;
     function loadData() {
+      // 只加载用户能够编辑的静态文本，绝对不要加载动态计算的结果
       document.querySelectorAll('[data-key]').forEach(el => {
-        const val = localStorage.getItem(el.getAttribute('data-key'));
+        const key = el.getAttribute('data-key');
+        // 过滤掉所有动态数据（防止覆盖计算结果）
+        if (key === 'cal_month_str' || key === 'y_2026_val' || key === 'y_2026_rate' || key === 'p_tag1' || key === 'p_tag2' || key === 'p6_chart_val' || key.startsWith('m')) return;
+        
+        const val = localStorage.getItem(key);
         if (val !== null) el.innerText = val;
       });
     }
@@ -1204,9 +1207,13 @@
       if (!localStorage.getItem('page1_locked')) {
         document.getElementById('btn-page1').style.display = 'block';
       }
+      
+      // 动态更新年历总收益，避免存了旧数据导致负数！
       const yt = calcYearTotal();
-      const ytEl = document.querySelector('[data-key="y_2026_val"]');
-      if(ytEl && !localStorage.getItem('y_2026_val')) ytEl.innerText = (yt>=0?'+':'')+yt.toFixed(2);
+      const ytEl = document.getElementById('year-total-val');
+      const yrEl = document.getElementById('year-total-rate');
+      if(ytEl) ytEl.innerText = (yt>=0?'+':'')+yt.toFixed(2);
+      if(yrEl) yrEl.innerText = (yt>=0?'+':'-')+Math.abs(yt/416350*100).toFixed(2)+'%';
     };
 
     function toggleEdit(pageId) {
@@ -1227,7 +1234,9 @@
         pageEl.classList.remove('editing');
         editables.forEach(el => {
           el.setAttribute('contenteditable', 'false');
-          localStorage.setItem(el.getAttribute('data-key'), el.innerText);
+          const key = el.getAttribute('data-key');
+          if (key === 'cal_month_str' || key === 'y_2026_val' || key === 'y_2026_rate' || key === 'p_tag1' || key === 'p_tag2' || key === 'p6_chart_val') return;
+          localStorage.setItem(key, el.innerText);
         });
         localStorage.setItem(pageId + '_locked', 'true');
         alert('当前页面数据已保存并锁定！');
