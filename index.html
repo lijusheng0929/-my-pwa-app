@@ -130,7 +130,7 @@
     .fund-asset-row { display: flex; justify-content: space-between; align-items: flex-end;}
     .fund-asset-item h4 { font-size: 13px; opacity: 0.9; margin-bottom: 5px; font-weight: normal; display: flex; align-items: center; gap: 5px;}
     .fund-asset-item .val { font-size: 28px; font-weight: bold; }
-    .fund-asset-item .profit-val { font-size: 24px; font-weight: bold; display: flex; align-items: center; gap: 5px; cursor: pointer;}
+    .fund-asset-item .profit-val { font-size: 24px; font-weight: bold; display: flex; align-items: center; gap: 5px; cursor: pointer; color: #fff;}
 
     .star-fund-card { background: #fff; border-radius: 16px; margin: -50px 15px 15px; padding: 20px; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid #ffe0b2;}
     .star-tag { background: #ffebee; color: #ff3b30; font-size: 12px; padding: 4px 12px; border-radius: 15px; display: inline-block; margin-bottom: 15px; font-weight: bold;}
@@ -168,7 +168,7 @@
     .my-fund-stats { display: flex; justify-content: space-between; font-size: 13px;}
     .my-fund-stats .col { flex: 1; text-align: center; border-right: 1px solid rgba(255,255,255,0.2);}
     .my-fund-stats .col:last-child { border-right: none; }
-    .my-fund-stats .val { font-size: 16px; font-weight: bold; margin-top: 4px;}
+    .my-fund-stats .val { font-size: 16px; font-weight: bold; margin-top: 4px; color: #fff;}
     .my-fund-btns { display: flex; gap: 10px; margin-top: 20px; }
     .my-fund-btns div { flex: 1; background: rgba(255,255,255,0.15); padding: 8px; border-radius: 6px; text-align: center; font-size: 13px;}
 
@@ -1204,7 +1204,7 @@
       if(isEditing) box.querySelectorAll('[data-key]').forEach(el=>el.setAttribute('contenteditable','true'));
     }
 
-    /* ===== 收益动态数据 key：不参与 localStorage 保存/加载，全部硬编码 ===== */
+    /* ===== 收益动态数据 key ===== */
     const PROFIT_KEYS = [
       'totalAsset', 'latestProfit',
       'm_asset', 'm_profit', 'm_total', 'm_ref',
@@ -1212,16 +1212,26 @@
       'p6_total', 'p6_day', 'p6_profit', 'p6_rate', 'p6_chart_val'
     ];
 
-    /* 根据文本符号动态设置颜色：正红负绿 */
+    /* 红底区域/资产数字保持白色或原色，不染红绿 */
+    const NO_COLOR_KEYS = [
+      'totalAsset', 'latestProfit',
+      'm_asset', 'm_profit', 'm_total',
+      'ada_val1', 'p6_total'
+    ];
+
+    /* 根据文本符号动态设置颜色：正红负绿（仅白底区域） */
     function applyProfitColors() {
       document.querySelectorAll('[data-key]').forEach(el => {
         const key = el.getAttribute('data-key');
         if (!PROFIT_KEYS.includes(key)) return;
-        // 资产类数字（不带 +/- 号）不处理
-        if (['totalAsset', 'm_asset', 'ada_val1', 'p6_total'].includes(key)) return;
+        if (NO_COLOR_KEYS.includes(key)) {
+          el.style.color = ''; // 继承父级颜色（红底为白色）
+          return;
+        }
         const text = (el.innerText || '').trim();
         if (text.startsWith('+')) el.style.color = '#ff3b30';
         else if (text.startsWith('-')) el.style.color = '#00a854';
+        else el.style.color = '';
       });
     }
 
@@ -1231,7 +1241,7 @@
       document.querySelectorAll('[data-key]').forEach(el => {
         const key = el.getAttribute('data-key');
         if (SKIP.has(key)) return;
-        if (key.startsWith('m_')) return;  // 动态月历数据不加载
+        if (key.startsWith('m_')) return;
         const val = localStorage.getItem(key);
         if (val !== null) el.innerText = val;
       });
