@@ -631,7 +631,7 @@
       </div>
       <div class="ref-profit">
         <div class="left">11月参考盈亏</div>
-        <div class="right" contenteditable="false" data-key="m_ref">+10.53% +35,818.65 ∧</div>
+        <div class="right" contenteditable="false" data-key="m_ref">+5.20% +21,669.22 ∧</div>
       </div>
       <div style="padding: 0 15px 15px;">
         <div style="height: 6px; background: #eee; border-radius: 3px; margin-top: 10px; overflow: hidden;">
@@ -819,24 +819,8 @@
             <div style="padding: 5px 15px; color: #666;">收益率</div>
           </div>
         </div>
-        <div class="chart-wrapper">
-           <div class="grid-line" style="top: 20%;"></div><div class="grid-line" style="top: 40%;"></div><div class="grid-line" style="top: 60%;"></div><div class="grid-line" style="top: 80%;"></div>
-           <div class="y-axis">
-             <div>12000.00</div><div>8000.00</div><div>4000.00</div><div>0.00</div><div>-4000.00</div>
-           </div>
-           <svg class="chart-svg" viewBox="-15 0 115 100" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gRedBg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff3b30" stop-opacity="0.15"/><stop offset="100%" stop-color="#ff3b30" stop-opacity="0"/></linearGradient>
-            </defs>
-            <path id="decAreaPath" d="M 0 80 L 15 60 L 25 50 L 40 25 L 55 45 L 70 40 L 85 75 L 100 85 L 100 100 L 0 100 Z" fill="url(#gRedBg)" />
-            <path id="decLinePath" d="M 0 80 L 15 60 L 25 50 L 40 25 L 55 45 L 70 40 L 85 75 L 100 85" fill="none" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-            <circle id="decMaxDot" cx="40" cy="25" r="2" fill="#fff" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-            <circle id="decMinDot" cx="100" cy="85" r="2" fill="#00a854" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-          </svg>
-          <div class="chart-tag tag-red" id="p_tag1" style="top: 15%; left: 40%;">最高收益 9954.63元</div>
-          <div class="chart-tag tag-green" id="p_tag2" style="bottom: 15%; right: 5%;">最低收益 -1006.17元</div>
-          <div class="x-axis"><div>2026-12-01</div><div>2026-12-31</div></div>
-        </div>
+        <div class="chart-wrapper" id="decChartWrapper"></div>
+        <div id="decChartSummary" style="display:flex; justify-content:space-between; font-size:11px; color:#666; margin-top:8px;"></div>
       </div>
     </div>
   </div>
@@ -1006,7 +990,7 @@
       btn.classList.add('active');
     }
 
-    /* ===== 数据模型（12月共23天；新增30/31，合计+9954.63） ===== */
+    /* ===== 数据模型：10/11月平衡（原4,500.85 / 35,818.65 → 18,650.28 / 21,669.22，合计不变） ===== */
     const YEAR = 2026;
     const DEC_DAILY_2026 = {
       1:198.89, 2:-441.63, 3:673.51, 4:-1436.94, 7:2680.29, 8:420.82,
@@ -1024,11 +1008,11 @@
       7: -51862.89,
       8: 12041.28,
       9: -3196.07,
-      10: 4500.85,
-      11: 35818.65,
+      10: 18650.28,
+      11: 21669.22,
       12: 9954.63
     };
-    const MONTH_RATE = {1:'0.00%',2:'0.00%',3:'-0.09%',4:'1.28%',5:'-1.85%',6:'1.52%',7:'-12.78%',8:'3.31%',9:'-0.77%',10:'1.08%',11:'8.59%',12:'2.39%'};
+    const MONTH_RATE = {1:'0.00%',2:'0.00%',3:'-0.09%',4:'1.28%',5:'-1.85%',6:'1.52%',7:'-12.78%',8:'3.31%',9:'-0.77%',10:'4.48%',11:'5.20%',12:'2.39%'};
 
     function isWeekend(m,d){ const w=new Date(YEAR,m-1,d).getDay(); return w===0||w===6; }
     function isHoliday(m,d){
@@ -1163,52 +1147,55 @@
       if(isEditing) box.querySelectorAll('[data-key]').forEach(el=>el.setAttribute('contenteditable','true'));
     }
 
-    /* ===== 12月累计收益走势图 ===== */
+    /* ===== 12月每日盈亏柱状图（与日历数据严格一一对应） ===== */
     function renderDecemberChart(){
-      const days=31;
-      let cum=0, pts=[];
-      for(let d=1; d<=days; d++){
-        if(DEC_DAILY_2026[d]!==undefined) cum += DEC_DAILY_2026[d];
-        pts.push({d, val: cum});
+      const wrap=document.getElementById('decChartWrapper');
+      const sumEl=document.getElementById('decChartSummary');
+      if(!wrap) return;
+
+      const yMax=5000, yMin=-2500, range=yMax-yMin;   // 绘图区上下界
+      const zeroBottom=(0-yMin)/range*100;             // 零线距底部百分比 = 33.33%
+      const zeroTop=100-zeroBottom;                    // 零线距顶部百分比 = 66.67%
+
+      let bars='';
+      let maxV=-Infinity, minV=Infinity, maxD=0, minD=0;
+
+      for(let d=1; d<=31; d++){
+        const v=DEC_DAILY_2026[d]||0;
+        if(DEC_DAILY_2026[d]!==undefined){
+          if(v>maxV){ maxV=v; maxD=d; }
+          if(v<minV){ minV=v; minD=d; }
+        }
+        let inner='';
+        if(v>0){
+          const h=v/range*100;
+          inner=`<div style="position:absolute;left:0;right:0;bottom:${zeroBottom.toFixed(4)}%;height:${h.toFixed(4)}%;background:#ff3b30;border-radius:2px 2px 0 0;"></div>`;
+        }else if(v<0){
+          const h=Math.abs(v)/range*100;
+          inner=`<div style="position:absolute;left:0;right:0;top:${zeroTop.toFixed(4)}%;height:${h.toFixed(4)}%;background:#00a854;border-radius:0 0 2px 2px;"></div>`;
+        }
+        bars+=`<div style="position:relative;flex:1;">${inner}</div>`;
       }
-      const vals=pts.map(p=>p.val);
-      const maxVal=Math.max(...vals), minVal=Math.min(...vals);
-      let maxIdx=0, minIdx=0;
-      vals.forEach((v,i)=>{ if(v>vals[maxIdx]) maxIdx=i; if(v<vals[minIdx]) minIdx=i; });
 
-      const yMax=12000, yMin=-4000, range=yMax-yMin;
-      let dLine='';
-      pts.forEach((p,i)=>{
-        const x=(i/(days-1))*100;
-        const y=(yMax-p.val)/range*100;
-        dLine += (i===0?'M':'L') + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' ';
-      });
-      dLine=dLine.trim();
-      const area=dLine + ' L 100 100 L 0 100 Z';
+      wrap.innerHTML=`
+        <div class="y-axis">
+          <div>5000.00</div><div>2500.00</div><div>0.00</div><div>-2500.00</div>
+        </div>
+        <div style="position:absolute;left:44px;right:10px;top:15px;bottom:35px;">
+          <div style="position:absolute;left:0;right:0;top:0;border-top:1px dashed #f0f0f0;"></div>
+          <div style="position:absolute;left:0;right:0;top:33.33%;border-top:1px dashed #f0f0f0;"></div>
+          <div style="position:absolute;left:0;right:0;top:66.67%;border-top:1px solid #e5e5e5;"></div>
+          <div style="position:absolute;left:0;right:0;bottom:0;border-top:1px dashed #f0f0f0;"></div>
+          <div style="position:absolute;inset:0;display:flex;gap:1px;">${bars}</div>
+        </div>
+        <div class="x-axis"><div>2026-12-01</div><div>2026-12-31</div></div>
+      `;
 
-      const areaEl=document.getElementById('decAreaPath');
-      const lineEl=document.getElementById('decLinePath');
-      if(areaEl) areaEl.setAttribute('d', area);
-      if(lineEl) lineEl.setAttribute('d', dLine);
-
-      const maxX=(maxIdx/(days-1))*100, maxY=(yMax-vals[maxIdx])/range*100;
-      const minX=(minIdx/(days-1))*100, minY=(yMax-vals[minIdx])/range*100;
-      const maxDot=document.getElementById('decMaxDot'), minDot=document.getElementById('decMinDot');
-      if(maxDot){ maxDot.setAttribute('cx',maxX.toFixed(2)); maxDot.setAttribute('cy',maxY.toFixed(2)); }
-      if(minDot){ minDot.setAttribute('cx',minX.toFixed(2)); minDot.setAttribute('cy',minY.toFixed(2)); }
-
-      const t1=document.getElementById('p_tag1'), t2=document.getElementById('p_tag2');
-      if(t1){
-        t1.innerText='最高收益 '+maxVal.toFixed(2)+'元';
-        t1.style.top = Math.max(8, maxY-6).toFixed(1)+'%';
-        t1.style.left = Math.min(80, maxX).toFixed(1)+'%';
-        t1.style.right='auto'; t1.style.bottom='auto';
-      }
-      if(t2){
-        t2.innerText='最低收益 '+minVal.toFixed(2)+'元';
-        t2.style.top = Math.min(88, minY+8).toFixed(1)+'%';
-        t2.style.left = Math.max(15, minX).toFixed(1)+'%';
-        t2.style.right='auto'; t2.style.bottom='auto';
+      if(sumEl){
+        sumEl.innerHTML=`
+          <span style="color:#ff3b30;">最高单日 +${maxV.toFixed(2)}（12-${String(maxD).padStart(2,'0')}）</span>
+          <span style="color:#00a854;">最低单日 ${minV.toFixed(2)}（12-${String(minD).padStart(2,'0')}）</span>
+        `;
       }
     }
 
