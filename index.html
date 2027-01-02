@@ -252,8 +252,6 @@
     .chart-tag { position: absolute; font-size: 11px; padding: 4px 8px; border-radius: 4px; color: #fff; z-index: 2; transform: translate(-50%, -50%); white-space: nowrap;}
     .tag-red { background: #ff3b30; }
     .tag-green { background: #00a854; }
-    .chart-top-info { display: flex; font-size: 12px; color: #666; margin-bottom: 10px; align-items: center; }
-    .chart-top-info span { margin-right: 15px; }
     .y-axis { position: absolute; left: 10px; top: 15px; bottom: 35px; display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; color: #999; z-index: 2;}
     .y-axis div { background: #fff; padding-right: 5px; }
     .x-axis { position: absolute; bottom: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-size: 10px; color: #999; z-index: 2;}
@@ -820,7 +818,6 @@
           </div>
         </div>
         <div class="chart-wrapper" id="decChartWrapper"></div>
-        <div id="decChartSummary" style="display:flex; justify-content:space-between; font-size:11px; color:#666; margin-top:8px;"></div>
       </div>
     </div>
   </div>
@@ -978,6 +975,7 @@
         btn.style.display = 'block';
       }
       applyProfitColors();
+      if (pageId === 'page4') renderDecemberChart();
     }
 
     function switchProfitView(viewId, btn) {
@@ -990,7 +988,7 @@
       btn.classList.add('active');
     }
 
-    /* ===== 数据模型：10/11月平衡（原4,500.85 / 35,818.65 → 18,650.28 / 21,669.22，合计不变） ===== */
+    /* ===== 数据模型 ===== */
     const YEAR = 2026;
     const DEC_DAILY_2026 = {
       1:198.89, 2:-441.63, 3:673.51, 4:-1436.94, 7:2680.29, 8:420.82,
@@ -1029,6 +1027,44 @@
       return false;
     }
 
+    /* 生成 n 个值：总和=total，每个 |v| <= maxAbs，正负混合 */
+    function constrainedValues(total, n, maxAbs){
+      if(n<=0) return [];
+      let vals=[];
+      for(let i=0;i<n;i++){
+        const sign = Math.random()<0.5 ? 1 : -1;
+        const mag = (0.1 + Math.random()*0.7) * maxAbs;
+        vals.push(sign*mag);
+      }
+      for(let iter=0; iter<300; iter++){
+        const sum=vals.reduce((a,b)=>a+b,0);
+        const diff=total-sum;
+        if(Math.abs(diff)<0.005) break;
+        const share=diff/n;
+        let applied=false;
+        for(let i=0;i<n;i++){
+          let nv=vals[i]+share;
+          if(nv>maxAbs) nv=maxAbs;
+          if(nv<-maxAbs) nv=-maxAbs;
+          if(nv!==vals[i]) applied=true;
+          vals[i]=nv;
+        }
+        if(!applied) break;
+      }
+      let r=vals.map(v=>Math.round(v*100)/100);
+      let sumR=r.reduce((a,b)=>a+b,0);
+      let tail=Math.round((total-sumR)*100)/100;
+      if(Math.abs(tail)>0.0001){
+        for(let i=0;i<n;i++){
+          if(Math.abs(r[i]+tail)<=maxAbs){
+            r[i]=Math.round((r[i]+tail)*100)/100;
+            break;
+          }
+        }
+      }
+      return r;
+    }
+
     function genMonth(m){
       const days=new Date(YEAR,m,0).getDate();
       const arr=new Array(days+1).fill(0);
@@ -1043,7 +1079,20 @@
       for(let d=1;d<=days;d++){
         if(!isGray(m,d)) active.push(d);
       }
-      if(!active.length||total===0) return arr;
+      if(!active.length || total===0) return arr;
+
+      // 7月每日限制 ±10000
+      if(m===7){
+        const vals=constrainedValues(total, active.length, 10000);
+        active.forEach((d,i)=>arr[d]=vals[i]);
+        return arr;
+      }
+      // 10月 / 11月每日限制 ±5000
+      if(m===10 || m===11){
+        const vals=constrainedValues(total, active.length, 5000);
+        active.forEach((d,i)=>arr[d]=vals[i]);
+        return arr;
+      }
 
       let w=active.map(()=>0.6+Math.random());
       let sw=w.reduce((a,b)=>a+b,0);
@@ -1147,56 +1196,65 @@
       if(isEditing) box.querySelectorAll('[data-key]').forEach(el=>el.setAttribute('contenteditable','true'));
     }
 
-    /* ===== 12月每日盈亏柱状图（与日历数据严格一一对应） ===== */
+    /* ===== 12月收益走势折线图（每日盈亏累加） ===== */
     function renderDecemberChart(){
       const wrap=document.getElementById('decChartWrapper');
-      const sumEl=document.getElementById('decChartSummary');
       if(!wrap) return;
 
-      const yMax=5000, yMin=-2500, range=yMax-yMin;   // 绘图区上下界
-      const zeroBottom=(0-yMin)/range*100;             // 零线距底部百分比 = 33.33%
-      const zeroTop=100-zeroBottom;                    // 零线距顶部百分比 = 66.67%
+      const yMax=10000, yMin=-5000, range=yMax-yMin;
 
-      let bars='';
-      let maxV=-Infinity, minV=Infinity, maxD=0, minD=0;
-
-      for(let d=1; d<=31; d++){
-        const v=DEC_DAILY_2026[d]||0;
-        if(DEC_DAILY_2026[d]!==undefined){
-          if(v>maxV){ maxV=v; maxD=d; }
-          if(v<minV){ minV=v; minD=d; }
-        }
-        let inner='';
-        if(v>0){
-          const h=v/range*100;
-          inner=`<div style="position:absolute;left:0;right:0;bottom:${zeroBottom.toFixed(4)}%;height:${h.toFixed(4)}%;background:#ff3b30;border-radius:2px 2px 0 0;"></div>`;
-        }else if(v<0){
-          const h=Math.abs(v)/range*100;
-          inner=`<div style="position:absolute;left:0;right:0;top:${zeroTop.toFixed(4)}%;height:${h.toFixed(4)}%;background:#00a854;border-radius:0 0 2px 2px;"></div>`;
-        }
-        bars+=`<div style="position:relative;flex:1;">${inner}</div>`;
+      let cum=0;
+      const pts=[];
+      for(let d=1;d<=31;d++){
+        if(DEC_DAILY_2026[d]!==undefined) cum += DEC_DAILY_2026[d];
+        pts.push({d, val:cum});
       }
+      let maxV=-Infinity, maxIdx=0, minV=Infinity, minIdx=0;
+      pts.forEach((p,i)=>{
+        if(p.val>maxV){ maxV=p.val; maxIdx=i; }
+        if(p.val<minV){ minV=p.val; minIdx=i; }
+      });
 
-      wrap.innerHTML=`
+      let lineD='';
+      pts.forEach((p,i)=>{
+        const x=(i/30)*100;
+        const y=(yMax-p.val)/range*100;
+        lineD += (i===0?'M':'L')+' '+x.toFixed(2)+' '+y.toFixed(2)+' ';
+      });
+      lineD=lineD.trim();
+      const areaD=lineD+' L 100 100 L 0 100 Z';
+
+      const maxX=(maxIdx/30)*100, maxY=(yMax-maxV)/range*100;
+      const minX=(minIdx/30)*100, minY=(yMax-minV)/range*100;
+
+      const tagTop=Math.max(8, maxY-6);
+      const tagLeft=Math.min(80, Math.max(15, maxX));
+      const tagTop2=Math.min(86, minY+8);
+      const tagLeft2=Math.min(80, Math.max(15, minX));
+
+      wrap.innerHTML = `
+        <div class="grid-line" style="top:0%;"></div>
+        <div class="grid-line" style="top:33.33%;"></div>
+        <div class="grid-line" style="top:66.67%; border-bottom-style:solid; border-bottom-color:#e5e5e5;"></div>
         <div class="y-axis">
-          <div>5000.00</div><div>2500.00</div><div>0.00</div><div>-2500.00</div>
+          <div>10000.00</div><div>5000.00</div><div>0.00</div><div>-5000.00</div>
         </div>
-        <div style="position:absolute;left:44px;right:10px;top:15px;bottom:35px;">
-          <div style="position:absolute;left:0;right:0;top:0;border-top:1px dashed #f0f0f0;"></div>
-          <div style="position:absolute;left:0;right:0;top:33.33%;border-top:1px dashed #f0f0f0;"></div>
-          <div style="position:absolute;left:0;right:0;top:66.67%;border-top:1px solid #e5e5e5;"></div>
-          <div style="position:absolute;left:0;right:0;bottom:0;border-top:1px dashed #f0f0f0;"></div>
-          <div style="position:absolute;inset:0;display:flex;gap:1px;">${bars}</div>
-        </div>
+        <svg class="chart-svg" viewBox="-15 0 115 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gRedBg" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ff3b30" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#ff3b30" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="${areaD}" fill="url(#gRedBg)"/>
+          <path d="${lineD}" fill="none" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+          <circle cx="${maxX.toFixed(2)}" cy="${maxY.toFixed(2)}" r="2" fill="#fff" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+          <circle cx="${minX.toFixed(2)}" cy="${minY.toFixed(2)}" r="2" fill="#00a854" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="chart-tag tag-red" style="top:${tagTop.toFixed(1)}%; left:${tagLeft.toFixed(1)}%;">最高累计 +${maxV.toFixed(2)}元</div>
+        <div class="chart-tag tag-green" style="top:${tagTop2.toFixed(1)}%; left:${tagLeft2.toFixed(1)}%;">最低累计 ${minV.toFixed(2)}元</div>
         <div class="x-axis"><div>2026-12-01</div><div>2026-12-31</div></div>
       `;
-
-      if(sumEl){
-        sumEl.innerHTML=`
-          <span style="color:#ff3b30;">最高单日 +${maxV.toFixed(2)}（12-${String(maxD).padStart(2,'0')}）</span>
-          <span style="color:#00a854;">最低单日 ${minV.toFixed(2)}（12-${String(minD).padStart(2,'0')}）</span>
-        `;
-      }
     }
 
     /* ===== 收益动态数据 key ===== */
@@ -1206,8 +1264,6 @@
       'ada_val1', 'ada_val2', 'ada_val3', 'ada_val4',
       'p6_total', 'p6_day', 'p6_profit', 'p6_rate', 'p6_chart_val'
     ];
-
-    /* 红底区域/资产数字保持白色或原色，不染红绿 */
     const NO_COLOR_KEYS = [
       'totalAsset', 'latestProfit',
       'm_asset', 'm_profit', 'm_total',
@@ -1218,10 +1274,7 @@
       document.querySelectorAll('[data-key]').forEach(el => {
         const key = el.getAttribute('data-key');
         if (!PROFIT_KEYS.includes(key)) return;
-        if (NO_COLOR_KEYS.includes(key)) {
-          el.style.color = '';
-          return;
-        }
+        if (NO_COLOR_KEYS.includes(key)) { el.style.color = ''; return; }
         const text = (el.innerText || '').trim();
         if (text.startsWith('+')) el.style.color = '#ff3b30';
         else if (text.startsWith('-')) el.style.color = '#00a854';
