@@ -1027,7 +1027,6 @@
       return false;
     }
 
-    /* 生成 n 个值：总和=total，每个 |v| <= maxAbs，正负混合 */
     function constrainedValues(total, n, maxAbs){
       if(n<=0) return [];
       let vals=[];
@@ -1087,8 +1086,8 @@
         active.forEach((d,i)=>arr[d]=vals[i]);
         return arr;
       }
-      // 10月 / 11月每日限制 ±5000
-      if(m===10 || m===11){
+      // 9月 / 10月 / 11月每日限制 ±5000
+      if(m===9 || m===10 || m===11){
         const vals=constrainedValues(total, active.length, 5000);
         active.forEach((d,i)=>arr[d]=vals[i]);
         return arr;
@@ -1196,63 +1195,64 @@
       if(isEditing) box.querySelectorAll('[data-key]').forEach(el=>el.setAttribute('contenteditable','true'));
     }
 
-    /* ===== 12月收益走势折线图（每日盈亏累加） ===== */
+    /* ===== 12月每日盈亏折线走势图 ===== */
     function renderDecemberChart(){
       const wrap=document.getElementById('decChartWrapper');
       if(!wrap) return;
 
-      const yMax=10000, yMin=-5000, range=yMax-yMin;
+      const yMax=5000, yMin=-2500, range=yMax-yMin;
+      const plotTop=6.25, plotBottom=85.42, plotH=plotBottom-plotTop;
 
-      let cum=0;
+      // 只取有数据的日期
       const pts=[];
       for(let d=1;d<=31;d++){
-        if(DEC_DAILY_2026[d]!==undefined) cum += DEC_DAILY_2026[d];
-        pts.push({d, val:cum});
+        if(DEC_DAILY_2026[d]!==undefined) pts.push({d, val:DEC_DAILY_2026[d]});
       }
-      let maxV=-Infinity, maxIdx=0, minV=Infinity, minIdx=0;
-      pts.forEach((p,i)=>{
-        if(p.val>maxV){ maxV=p.val; maxIdx=i; }
-        if(p.val<minV){ minV=p.val; minIdx=i; }
+
+      let maxV=-Infinity, maxD=0, minV=Infinity, minD=0;
+      pts.forEach(p=>{
+        if(p.val>maxV){ maxV=p.val; maxD=p.d; }
+        if(p.val<minV){ minV=p.val; minD=p.d; }
       });
+
+      const yOf = v => plotTop + (yMax-v)/range*plotH;
+      const xOf = d => (d-1)/30*100;
 
       let lineD='';
       pts.forEach((p,i)=>{
-        const x=(i/30)*100;
-        const y=(yMax-p.val)/range*100;
-        lineD += (i===0?'M':'L')+' '+x.toFixed(2)+' '+y.toFixed(2)+' ';
+        lineD += (i===0?'M':'L')+' '+xOf(p.d).toFixed(2)+' '+yOf(p.val).toFixed(2)+' ';
       });
       lineD=lineD.trim();
-      const areaD=lineD+' L 100 100 L 0 100 Z';
 
-      const maxX=(maxIdx/30)*100, maxY=(yMax-maxV)/range*100;
-      const minX=(minIdx/30)*100, minY=(yMax-minV)/range*100;
+      const maxX=xOf(maxD), maxY=yOf(maxV);
+      const minX=xOf(minD), minY=yOf(minV);
 
-      const tagTop=Math.max(8, maxY-6);
-      const tagLeft=Math.min(80, Math.max(15, maxX));
-      const tagTop2=Math.min(86, minY+8);
-      const tagLeft2=Math.min(80, Math.max(15, minX));
+      const tagTop = Math.max(8, maxY-6);
+      const tagLeft = Math.min(76, Math.max(20, maxX));
+      const tagTop2 = Math.min(88, minY+8);
+      const tagLeft2 = Math.min(76, Math.max(20, minX));
+
+      // 网格线（y=5000,2500,0,-2500 → 6.25%,32.64%,59.03%,85.42%）
+      const grid5000 = plotTop;
+      const grid2500 = plotTop + plotH/3;
+      const grid0 = plotTop + plotH*2/3;
+      const gridNeg2500 = plotBottom;
 
       wrap.innerHTML = `
-        <div class="grid-line" style="top:0%;"></div>
-        <div class="grid-line" style="top:33.33%;"></div>
-        <div class="grid-line" style="top:66.67%; border-bottom-style:solid; border-bottom-color:#e5e5e5;"></div>
+        <div class="grid-line" style="top:${grid5000.toFixed(2)}%;"></div>
+        <div class="grid-line" style="top:${grid2500.toFixed(2)}%;"></div>
+        <div class="grid-line" style="top:${grid0.toFixed(2)}%; border-bottom-style:solid; border-bottom-color:#e5e5e5;"></div>
+        <div class="grid-line" style="top:${gridNeg2500.toFixed(2)}%;"></div>
         <div class="y-axis">
-          <div>10000.00</div><div>5000.00</div><div>0.00</div><div>-5000.00</div>
+          <div>5000.00</div><div>2500.00</div><div>0.00</div><div>-2500.00</div>
         </div>
-        <svg class="chart-svg" viewBox="-15 0 115 100" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="gRedBg" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ff3b30" stop-opacity="0.15"/>
-              <stop offset="100%" stop-color="#ff3b30" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <path d="${areaD}" fill="url(#gRedBg)"/>
+        <svg class="chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
           <path d="${lineD}" fill="none" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-          <circle cx="${maxX.toFixed(2)}" cy="${maxY.toFixed(2)}" r="2" fill="#fff" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-          <circle cx="${minX.toFixed(2)}" cy="${minY.toFixed(2)}" r="2" fill="#00a854" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+          <circle cx="${maxX.toFixed(2)}" cy="${maxY.toFixed(2)}" r="2.2" fill="#fff" stroke="#ff3b30" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+          <circle cx="${minX.toFixed(2)}" cy="${minY.toFixed(2)}" r="2.2" fill="#fff" stroke="#00a854" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
         </svg>
-        <div class="chart-tag tag-red" style="top:${tagTop.toFixed(1)}%; left:${tagLeft.toFixed(1)}%;">最高累计 +${maxV.toFixed(2)}元</div>
-        <div class="chart-tag tag-green" style="top:${tagTop2.toFixed(1)}%; left:${tagLeft2.toFixed(1)}%;">最低累计 ${minV.toFixed(2)}元</div>
+        <div class="chart-tag tag-red" style="top:${tagTop.toFixed(1)}%; left:${tagLeft.toFixed(1)}%;">最高收益 +${maxV.toFixed(2)}元</div>
+        <div class="chart-tag tag-green" style="top:${tagTop2.toFixed(1)}%; left:${tagLeft2.toFixed(1)}%;">最低收益 ${minV.toFixed(2)}元</div>
         <div class="x-axis"><div>2026-12-01</div><div>2026-12-31</div></div>
       `;
     }
